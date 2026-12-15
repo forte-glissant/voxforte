@@ -83,6 +83,29 @@ pub fn abstain(lang: Lang) -> &'static str {
     }
 }
 
+/// The question names a device that has no manual in the dataset.
+pub const NO_DEVICE_EN: &str = "I don't have a manual for that device in this dataset.";
+pub const NO_DEVICE_ID: &str = "Manual untuk perangkat itu tidak ada di dataset ini.";
+/// The device is covered (or none is named), but the passages do not answer.
+pub const NOT_COVERED_EN: &str = "The manuals don't cover that.";
+pub const NOT_COVERED_ID: &str = "Hal itu tidak dibahas di manual.";
+
+pub fn no_device(lang: Lang) -> &'static str {
+    if lang == Lang::Id {
+        NO_DEVICE_ID
+    } else {
+        NO_DEVICE_EN
+    }
+}
+
+pub fn not_covered(lang: Lang) -> &'static str {
+    if lang == Lang::Id {
+        NOT_COVERED_ID
+    } else {
+        NOT_COVERED_EN
+    }
+}
+
 pub fn empty_input(lang: Lang) -> &'static str {
     match lang {
         Lang::En => "Please enter a question or message.",

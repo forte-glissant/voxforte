@@ -47,7 +47,8 @@ fn signature(bytes: &[u8], opts: &IngestOptions) -> String {
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect();
-    format!("{sha}:{}:{}", opts.chunk_size, opts.chunk_overlap)
+    // "p1" = chunks carry a product header (rag::product); bump it when the stamped text changes.
+    format!("p1:{sha}:{}:{}", opts.chunk_size, opts.chunk_overlap)
 }
 
 pub async fn ingest_dir(
@@ -121,7 +122,8 @@ async fn ingest_file(
         return Ok(None);
     }
     let pages = pdf::extract_pages(path).await?;
-    let chunks = chunk::split_pages(&pages, opts.chunk_size, opts.chunk_overlap)?;
+    let mut chunks = chunk::split_pages(&pages, opts.chunk_size, opts.chunk_overlap)?;
+    super::product::stamp(name, &mut chunks);
     anyhow::ensure!(!chunks.is_empty(), "no chunks produced");
 
     // Embed only chunks the database does not have yet (identified by content hash).

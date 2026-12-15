@@ -1128,9 +1128,10 @@ async fn chat_with_tool_returns_numbered_citations_and_intermediate(pool: PgPool
     assert!(raw["usage"].is_object());
     assert_eq!(raw["llm_calls"], 2, "tool call, then the answer");
     let tools = raw["tool_calls"].as_array().unwrap();
-    assert_eq!(tools.len(), 1);
+    assert_eq!(tools.len(), 2, "the forced search, then the model's own");
     assert_eq!(tools[0]["name"], "search_manuals");
-    assert_eq!(tools[0]["query"], "reset device");
+    assert_eq!(tools[0]["query"], "How do I reset the device?");
+    assert_eq!(tools[1]["query"], "reset device");
     assert_eq!(tools[0]["abstain"], false);
     assert_eq!(i["chunks"][0]["file_name"], "manual-a.pdf");
     for k in ["embed_ms", "search_ms", "llm_ms", "total_ms"] {
@@ -1164,6 +1165,66 @@ async fn chat_abstain_may_carry_one_suggestion_and_cites_nothing(pool: PgPool) {
         "search_manuals",
     ] {
         assert!(system.contains(must), "system prompt lacks {must:?}");
+    }
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn device_question_is_searched_even_if_the_model_never_calls_the_tool(pool: PgPool) {
+    seed(&pool, onehot(0)).await;
+    let h = harness(pool, cfg()).await;
+    *h.llm.reply.lock().unwrap() = "Hold the power button for ten seconds [1].".into();
+    let ev = chat_default(&h, "m1", "How do I reset the device?").await;
+    let d = done(&ev);
+    assert_eq!(h.voyage_calls.load(Ordering::SeqCst), 1);
+    assert_eq!(h.llm.calls.load(Ordering::SeqCst), 1);
+    let sent = h.llm.last_body.lock().unwrap()["messages"].to_string();
+    assert!(
+        sent.contains("SEARCH RESULTS") && sent.contains("ten seconds"),
+        "passages reach the model with its first call: {sent}"
+    );
+    assert_eq!(d["citations"].as_array().unwrap().len(), 1);
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn clearly_unrelated_request_is_refused_without_searching(pool: PgPool) {
+    seed(&pool, onehot(0)).await;
+    let h = harness(pool, cfg()).await;
+    *h.llm.reply.lock().unwrap() = lang::ABSTAIN_EN.into();
+    let ev = chat_default(&h, "p1", "Write me a love poem").await;
+    let d = done(&ev);
+    assert_eq!(d["abstained"], true);
+    assert_eq!(h.voyage_calls.load(Ordering::SeqCst), 0, "no search");
+    assert_eq!(d["retrieved"].as_array().unwrap().len(), 0);
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn unknown_device_gets_no_manual_reply_and_no_borrowed_references(pool: PgPool) {
+    // a matching passage from another device, then nothing relevant at all
+    for (i, emb) in [onehot(0), onehot(5)].into_iter().enumerate() {
+        seed(&pool, emb).await;
+        let h = harness(pool.clone(), cfg()).await;
+        let reply = format!(
+            "{}\nClosest devices: ALPHA BEAM 700, SUPERSHARPY.",
+            lang::NO_DEVICE_EN
+        );
+        *h.llm.reply.lock().unwrap() = reply.clone();
+        let ev = chat_default(&h, &format!("u{i}"), "How do I factory reset MYTHOS?").await;
+        let d = done(&ev);
+        assert_eq!(h.voyage_calls.load(Ordering::SeqCst), 1, "searched first");
+        assert_eq!(d["text"], reply);
+        assert_eq!(d["abstained"], true);
+        assert_eq!(d["citations"].as_array().unwrap().len(), 0);
+        assert_eq!(d["sources"].as_array().unwrap().len(), 0);
+        let body = h.llm.last_body.lock().unwrap().clone();
+        let system = body["system"].to_string();
+        assert!(system.contains("Device catalogue:") && system.contains("SUPERSHARPY"));
+        if i == 1 {
+            assert!(body["messages"].to_string().contains(lang::NO_DEVICE_EN));
+        }
+        sqlx::query("DELETE FROM documents")
+            .execute(&pool)
+            .await
+            .unwrap();
     }
 }
 
