@@ -58,3 +58,19 @@ Keputusan yang sudah dikonfirmasi user (15 Des 2026). Bila bentrok dengan `prd.m
 - Idempoten lewat `content_hash` = sha256(file|halaman|isi), `ON CONFLICT (doc_id, content_hash) DO NOTHING`; hanya chunk baru yang di-embed. Mengubah ukuran chunk memicu indeks ulang otomatis.
 - Server otomatis ingest saat start hanya bila tabel `chunks` kosong. Hasil dataset: 10 dokumen, 3651 chunk, 0 dilewati, 189 dtk; ingest ulang 1,2 dtk tanpa embedding baru.
 - Ambang abstain 0.49 tetap valid setelah chunk 800/120 (in-scope ≥ 0.522, out-of-scope ≤ 0.451).
+
+## D12. `POST /api/rag` (15 Des)
+- Respons JSON (bukan SSE): `answer`, `abstained`, `citations`, `intermediate`. Validasi: kosong → 400, lebih dari 4000 karakter → 413, tanpa panggilan eksternal.
+- Retrieval: 20 kandidat vektor (cosine) + 20 full-text (`websearch_to_tsquery('english')`, `ts_rank_cd`), RRF k=60, ambil `RAG_TOP_K`. Kata pertanyaan digabung dengan `or` agar kalimat alami tetap menemukan chunk (AND hampir tidak pernah cocok). Ini full-text Postgres, bukan BM25 (tercatat di README).
+- Abstain dua lapis: skor cosine terbaik < `RAG_MIN_SCORE` → pesan abstain tanpa LLM; lalu prompt Claude (konteks = data, `[n]`, pesan abstain persis). Jawaban tanpa satu pun `[n]` yang valid diperlakukan sebagai abstain (tanpa dasar konteks).
+- Nama ENV baru `RAG_TOP_K`, `RAG_MIN_SCORE`, `ANTHROPIC_MODEL`; nama lama (`TOP_K`, `MIN_SIMILARITY`, `CHAT_MODEL`) tetap dibaca sebagai cadangan.
+- Uji nyata (Claude + Voyage asli): jawaban bersitasi benar untuk 3 pertanyaan in-scope; "presiden pertama" dan prompt injection ditolak. Dengan `RAG_MIN_SCORE=0.35` di `.env`, pertanyaan out-of-scope (skor 0.383) lolos lapis 1 dan baru ditolak lapis 2; nilai terkalibrasi adalah 0.49.
+
+## D13. `POST /api/chat` dan `/api/chat/reset` (15 Des)
+- Endpoint chat yang sudah ada dipertahankan (SSE sesuai D2); body cukup `{session_id, message}`, `mode` opsional (default `chat`). `/api/chat/reset` = alias `/api/reset`.
+- Tool `search_manuals` memberi nomor `[n]` pada chunk; sitasi = chunk yang ditandai `[n]` di jawaban (fallback: semua passage yang diberikan bila model tidak menomori; kosong saat abstain atau tool tidak dipakai).
+- Abstain di chat = kalimat tetap + satu saran pertanyaan; deteksi abstain memakai `starts_with`, jadi saran di belakangnya diperbolehkan.
+- Riwayat: 10 pesan terakhir (`HISTORY_MESSAGES`), semua pesan tetap tersimpan. Giliran yang gagal tidak menyimpan apa pun.
+- Validasi sama dengan `/api/rag`: terlalu panjang = 413 (sebelumnya 400 di chat).
+- Error: 429/overloaded → `rate_limited`, timeout (`LLM_TIMEOUT_SECS`, 60 dtk) → `timeout`, lainnya → `unavailable`; semua `retry: true`, log memuat penyebab dengan kunci disamarkan.
+- Catatan: `/api/rag` belum memakai timeout `LLM_TIMEOUT_SECS` (hanya chat dan speech).

@@ -104,6 +104,24 @@ pub fn unavailable(lang: Lang) -> &'static str {
     }
 }
 
+pub fn rate_limited(lang: Lang) -> &'static str {
+    match lang {
+        Lang::En => {
+            "The assistant is receiving too many requests right now. Please wait a few seconds and try again."
+        }
+        Lang::Id => {
+            "Asisten sedang menerima terlalu banyak permintaan. Tunggu beberapa detik lalu coba lagi."
+        }
+    }
+}
+
+pub fn timed_out(lang: Lang) -> &'static str {
+    match lang {
+        Lang::En => "The assistant took too long to respond. Please try again in a moment.",
+        Lang::Id => "Asisten terlalu lama merespons. Silakan coba lagi sebentar lagi.",
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

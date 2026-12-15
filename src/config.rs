@@ -14,7 +14,7 @@ pub struct Config {
     pub manuals_dir: PathBuf,
     pub models_dir: PathBuf,
     pub ingest_on_start: bool,
-    /// Minimum cosine similarity of the best chunk; below it the assistant abstains.
+    /// Minimum cosine similarity of the best chunk (RAG_MIN_SCORE); below it the assistant abstains.
     pub min_similarity: f64,
     pub top_k: usize,
     pub voyage_model: String,
@@ -22,6 +22,8 @@ pub struct Config {
     pub chunk_overlap: usize,
     pub max_input_chars: usize,
     pub history_messages: i64,
+    /// Hard limit for one LLM turn (seconds); LLM_TIMEOUT_SECS.
+    pub llm_timeout_secs: u64,
     pub rate_limit_per_minute: usize,
 }
 
@@ -32,8 +34,19 @@ fn var(name: &str) -> Option<String> {
         .filter(|v| !v.is_empty())
 }
 
+/// First non-empty variable among `names` (new name first, legacy name after).
+fn var_any(names: &[&str]) -> Option<String> {
+    names.iter().find_map(|n| var(n))
+}
+
 fn parse<T: std::str::FromStr>(name: &str, default: T) -> T {
     var(name).and_then(|v| v.parse().ok()).unwrap_or(default)
+}
+
+fn parse_any<T: std::str::FromStr>(names: &[&str], default: T) -> T {
+    var_any(names)
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(default)
 }
 
 impl Config {
@@ -45,7 +58,8 @@ impl Config {
             voyage_api_key: var("VOYAGE_API_KEY"),
             voyage_base_url: var("VOYAGE_BASE_URL")
                 .unwrap_or_else(|| "https://api.voyageai.com/v1".into()),
-            chat_model: var("CHAT_MODEL").unwrap_or_else(|| "claude-sonnet-5-5".into()),
+            chat_model: var_any(&["ANTHROPIC_MODEL", "CHAT_MODEL"])
+                .unwrap_or_else(|| "claude-sonnet-5-5".into()),
             manuals_dir: var("MANUALS_DIR")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| "data/manuals".into()),
@@ -53,13 +67,14 @@ impl Config {
                 .map(PathBuf::from)
                 .unwrap_or_else(|| "models".into()),
             ingest_on_start: parse("INGEST_ON_START", true),
-            min_similarity: parse("MIN_SIMILARITY", 0.49),
-            top_k: parse("TOP_K", 5),
+            min_similarity: parse_any(&["RAG_MIN_SCORE", "MIN_SIMILARITY"], 0.49),
+            top_k: parse_any(&["RAG_TOP_K", "TOP_K"], 5),
             voyage_model: var("VOYAGE_MODEL").unwrap_or_else(|| "voyage-3.5".into()),
             chunk_size: parse("CHUNK_SIZE", 800),
             chunk_overlap: parse("CHUNK_OVERLAP", 120),
             max_input_chars: parse("MAX_INPUT_CHARS", 4000),
-            history_messages: parse("HISTORY_MESSAGES", 8),
+            history_messages: parse("HISTORY_MESSAGES", 10),
+            llm_timeout_secs: parse("LLM_TIMEOUT_SECS", 60),
             rate_limit_per_minute: parse("RATE_LIMIT_PER_MINUTE", 10),
         }
     }
@@ -120,7 +135,8 @@ mod tests {
             chunk_size: 800,
             chunk_overlap: 120,
             max_input_chars: 4000,
-            history_messages: 8,
+            history_messages: 10,
+            llm_timeout_secs: 60,
             rate_limit_per_minute: 10,
         }
     }

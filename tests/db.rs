@@ -332,3 +332,40 @@ async fn changing_chunk_settings_reindexes_and_unchanged_runs_embed_nothing(pool
     assert!(r4.duration_ms < 120_000);
     std::fs::remove_dir_all(dir).ok();
 }
+
+#[sqlx::test(migrations = "./migrations")]
+async fn search_returns_vector_text_and_fused_scores_per_lane(pool: PgPool) {
+    let chunks = vec![
+        chunk(0, "Reset procedure: hold the power button for ten seconds."),
+        chunk(1, "Cleaning instructions: wipe with a dry cloth."),
+        chunk(2, "Mounting: use the supplied safety cable."),
+    ];
+    // chunk 0 is the best vector match AND the only keyword match; chunk 1 is vector-only.
+    store::replace_document(
+        &pool,
+        "m.pdf",
+        "s",
+        1,
+        &chunks,
+        &[onehot(0), onehot(1), onehot(2)],
+    )
+    .await
+    .unwrap();
+    let hits = retrieve::search_with_embedding(&pool, &onehot(0), "How do I reset the device?", 5)
+        .await
+        .unwrap();
+    assert_eq!(hits.len(), 3, "both lanes together contribute candidates");
+    let top = &hits[0];
+    assert_eq!(top.position, 0);
+    assert!(top.similarity > 0.99 && top.text_score > 0.0);
+    // appears in both lanes: rrf = 1/(60+1) + 1/(60+1)
+    assert!((top.score - 2.0 / 61.0).abs() < 1e-9, "rrf {}", top.score);
+    let vector_only = hits.iter().find(|h| h.position == 1).unwrap();
+    assert_eq!(vector_only.text_score, 0.0, "no keyword match");
+    assert!(vector_only.score < top.score);
+    // top-k is respected
+    let one = retrieve::search_with_embedding(&pool, &onehot(0), "reset", 1)
+        .await
+        .unwrap();
+    assert_eq!(one.len(), 1);
+}
