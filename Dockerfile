@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 FROM rust:1-slim-bookworm AS chef
-RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev cmake clang \
+RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev cmake make g++ clang libclang-dev \
     && rm -rf /var/lib/apt/lists/* && cargo install cargo-chef --locked
 WORKDIR /app
 
@@ -11,6 +11,17 @@ COPY web/package.json web/package-lock.json web/.npmrc ./
 RUN npm ci
 COPY web/ ./
 RUN npm run build
+
+# Piper TTS standalone binary (ships its own libs + espeak-ng-data). Pin matches scripts/fetch_models.sh.
+FROM debian:bookworm-slim AS piper
+ARG PIPER_URL=https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz
+ARG PIPER_SHA256=a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -fL --retry 3 -o /tmp/piper.tgz "$PIPER_URL" \
+    && echo "$PIPER_SHA256  /tmp/piper.tgz" | sha256sum -c - \
+    && mkdir -p /opt && tar -xzf /tmp/piper.tgz -C /opt \
+    && rm -rf /opt/piper/libtashkeel_model.ort /opt/piper/piper_phonemize /opt/piper/pkgconfig /tmp/piper.tgz
 
 FROM chef AS planner
 COPY Cargo.toml Cargo.lock ./
@@ -30,10 +41,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --create-home voxforte
 WORKDIR /app
+# Writable (empty) models dir for the non-root user: volume mount point / startup download target.
+RUN mkdir -p /app/models && chown voxforte:voxforte /app/models
 COPY --from=builder /app/target/release/voxforte /usr/local/bin/voxforte
+COPY --from=piper /opt/piper /opt/piper
 COPY --from=web /web/dist /app/web/dist
 COPY data/manuals /app/data/manuals
-ENV PORT=8000 MANUALS_DIR=/app/data/manuals MODELS_DIR=/app/models RUST_LOG=info
+ENV PORT=8000 MANUALS_DIR=/app/data/manuals MODELS_DIR=/app/models PIPER_BIN=/opt/piper/piper RUST_LOG=info
 USER voxforte
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
