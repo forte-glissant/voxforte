@@ -74,3 +74,11 @@ Keputusan yang sudah dikonfirmasi user (15 Des 2026). Bila bentrok dengan `prd.m
 - Validasi sama dengan `/api/rag`: terlalu panjang = 413 (sebelumnya 400 di chat).
 - Error: 429/overloaded → `rate_limited`, timeout (`LLM_TIMEOUT_SECS`, 60 dtk) → `timeout`, lainnya → `unavailable`; semua `retry: true`, log memuat penyebab dengan kunci disamarkan.
 - Catatan: `/api/rag` belum memakai timeout `LLM_TIMEOUT_SECS` (hanya chat dan speech).
+
+## D14. Mode Speech: `POST /api/speech` multipart (15 Des)
+- `/api/speech` = multipart (`audio` + `session_id` opsional), respons JSON tunggal (transcript, reply_text, audio_base64, intermediate, timings_ms stt/llm/tts). Jalur SSE lama dipindah ke `/api/speech/stream` (tetap sesuai D2 untuk UI yang menampilkan teks sambil ditulis). Satu pipeline dipakai kedua endpoint.
+- WAV hanya PCM 16-bit 16 kHz mono; format lain ditolak (415), bukan dikonversi (image tanpa ffmpeg). Durasi 0 atau < 0,3 s → 400; > 30 s → 413 (sebelumnya 60 s dan resample otomatis).
+- Minta ulang tanpa LLM bila transkrip kosong/<2 kata, `no_speech_prob` > `STT_NO_SPEECH_MAX` (0,6) atau rata-rata logprob token < `STT_MIN_AVG_LOGPROB` (-1,0): nilai bawaan whisper.cpp. Ukuran nyata: kalimat Inggris jernih -0,02; kalimat Indonesia -0,15 s.d. -0,36.
+- **Suara: dua, bukan satu.** Permintaan menyebut `en_US-lessac-medium`, sedangkan D9 memutuskan suara Indonesia karena pengguna menjawab "tetap Indonesia". Keduanya dipakai: balasan Inggris → lessac, balasan Indonesia → `id_ID-news_tts-medium`. Suara Inggris membaca teks Indonesia tidak dapat dipahami.
+- Piper: biner standalone rhasspy/piper 2023.11.14-2 (26,5 MB) masih tersedia; penerusnya OHF-Voice/piper1-gpl hanya merilis wheel Python (~34,8 MB, butuh Python) sehingga lebih besar. Berkas yang tak dipakai (model tashkeel Arab, `piper_phonemize`, pkgconfig) dibuang oleh `scripts/fetch_models.sh`: 52 MB → 41 MB.
+- Catatan kinerja: STT 4-17 s untuk ucapan 2-3 s diukur pada build debug (`cargo run`); build release belum diukur.

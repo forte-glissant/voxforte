@@ -10,6 +10,27 @@ pub struct Transcript {
     pub language: Option<String>,
     /// Highest no-speech probability among segments.
     pub no_speech: f32,
+    /// Mean natural-log probability of the text tokens (0 = certain; below about -1 = doubtful).
+    pub avg_logprob: f32,
+}
+
+/// Thresholds that decide whether a transcript is good enough to send to the LLM.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SttGate {
+    /// Above this no-speech probability the audio is treated as not speech (STT_NO_SPEECH_MAX).
+    pub no_speech_max: f32,
+    /// Below this average token log-probability the transcript is too uncertain (STT_MIN_AVG_LOGPROB).
+    pub min_avg_logprob: f32,
+}
+
+impl Default for SttGate {
+    fn default() -> Self {
+        // whisper.cpp's own defaults: no_speech_thold 0.6, logprob_thold -1.0
+        Self {
+            no_speech_max: 0.6,
+            min_avg_logprob: -1.0,
+        }
+    }
 }
 
 pub trait SttEngine: Send + Sync {
@@ -66,22 +87,48 @@ impl SttEngine for WhisperStt {
             .map_err(|e| anyhow::anyhow!("whisper failed: {e}"))?;
         let mut text = String::new();
         let mut no_speech = 0.0f32;
+        let (mut logprob_sum, mut logprob_n) = (0.0f32, 0u32);
+        let eot = self.ctx.token_eot();
         for seg in state.as_iter() {
             text.push_str(&seg.to_str_lossy().map_err(|e| anyhow::anyhow!("{e}"))?);
             no_speech = no_speech.max(seg.no_speech_probability());
+            for i in 0..seg.n_tokens() {
+                if let Some(tok) = seg.get_token(i) {
+                    // text tokens only: ids from the end-of-text token up are special markers
+                    if tok.token_id() < eot {
+                        logprob_sum += tok.token_data().plog;
+                        logprob_n += 1;
+                    }
+                }
+            }
         }
+        let avg_logprob = if logprob_n == 0 {
+            0.0
+        } else {
+            logprob_sum / logprob_n as f32
+        };
         let language =
             whisper_rs::get_lang_str(state.full_lang_id_from_state()).map(str::to_string);
         Ok(Transcript {
             text: text.trim().to_string(),
             language,
             no_speech,
+            avg_logprob,
         })
     }
 }
 
+/// Why a transcript is not sent to the LLM (None = good enough).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Doubt {
+    Empty,
+    NoSpeech,
+    LowConfidence,
+}
+
 /// Whisper often emits bracketed tags or hallucinated filler for noise; treat those as unclear.
-pub fn is_unclear(t: &Transcript) -> bool {
+/// Also unclear: high no-speech probability or a low average log-probability.
+pub fn doubt(t: &Transcript, gate: &SttGate) -> Option<Doubt> {
     let text = t.text.trim();
     let stripped: String = {
         let mut out = String::new();
@@ -100,7 +147,19 @@ pub fn is_unclear(t: &Transcript) -> bool {
         .split(|c: char| !c.is_alphanumeric())
         .filter(|w| !w.is_empty())
         .count();
-    words < 2 || t.no_speech > 0.6
+    if words < 2 {
+        Some(Doubt::Empty)
+    } else if t.no_speech > gate.no_speech_max {
+        Some(Doubt::NoSpeech)
+    } else if t.avg_logprob < gate.min_avg_logprob {
+        Some(Doubt::LowConfidence)
+    } else {
+        None
+    }
+}
+
+pub fn is_unclear(t: &Transcript, gate: &SttGate) -> bool {
+    doubt(t, gate).is_some()
 }
 
 #[cfg(test)]
@@ -112,7 +171,35 @@ mod tests {
             text: text.into(),
             language: Some("en".into()),
             no_speech: ns,
+            avg_logprob: -0.2,
         }
+    }
+
+    fn is_unclear(t: &Transcript) -> bool {
+        super::is_unclear(t, &SttGate::default())
+    }
+
+    #[test]
+    fn thresholds_come_from_the_gate() {
+        let clear = t("How do I reset the device?", 0.3);
+        assert_eq!(doubt(&clear, &SttGate::default()), None);
+        let strict = SttGate {
+            no_speech_max: 0.2,
+            min_avg_logprob: -1.0,
+        };
+        assert_eq!(doubt(&clear, &strict), Some(Doubt::NoSpeech));
+        let mut unsure = t("How do I reset the device?", 0.0);
+        unsure.avg_logprob = -1.4;
+        assert_eq!(
+            doubt(&unsure, &SttGate::default()),
+            Some(Doubt::LowConfidence)
+        );
+        let lenient = SttGate {
+            no_speech_max: 0.6,
+            min_avg_logprob: -2.0,
+        };
+        assert_eq!(doubt(&unsure, &lenient), None);
+        assert_eq!(doubt(&t("", 0.0), &SttGate::default()), Some(Doubt::Empty));
     }
 
     #[test]

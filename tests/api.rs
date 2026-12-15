@@ -536,6 +536,16 @@ struct SpeechFixture {
 }
 
 fn speech_fixture(text: &str, lang: &str, no_speech: f32, tts_fails: bool) -> SpeechFixture {
+    speech_fixture_lp(text, lang, no_speech, -0.2, tts_fails)
+}
+
+fn speech_fixture_lp(
+    text: &str,
+    lang: &str,
+    no_speech: f32,
+    avg_logprob: f32,
+    tts_fails: bool,
+) -> SpeechFixture {
     let stt_calls = Arc::new(AtomicUsize::new(0));
     let spoken = Arc::new(Mutex::new(vec![]));
     let stt = FakeStt {
@@ -544,6 +554,7 @@ fn speech_fixture(text: &str, lang: &str, no_speech: f32, tts_fails: bool) -> Sp
             text: text.into(),
             language: Some(lang.into()),
             no_speech,
+            avg_logprob,
         },
     };
     let tts = FakeTts {
@@ -559,7 +570,7 @@ fn speech_fixture(text: &str, lang: &str, no_speech: f32, tts_fails: bool) -> Sp
 
 async fn speak(h: &Harness, body: Vec<u8>) -> (u16, Vec<(String, Value)>) {
     let r = reqwest::Client::new()
-        .post(format!("{}/api/speech?session_id=sp-1", h.base))
+        .post(format!("{}/api/speech/stream?session_id=sp-1", h.base))
         .body(body)
         .send()
         .await
@@ -1193,4 +1204,254 @@ async fn chat_timeout_gives_a_retry_message_and_stores_nothing(pool: PgPool) {
             .is_empty(),
         "a failed turn leaves no half conversation"
     );
+}
+
+// ---------------------------------------------------------------- POST /api/speech (multipart, JSON)
+
+fn wav_fmt(seconds: f32, rate: u32, channels: u16) -> Vec<u8> {
+    let spec = hound::WavSpec {
+        channels,
+        sample_rate: rate,
+        bits_per_sample: 16,
+        sample_format: hound::SampleFormat::Int,
+    };
+    let mut buf = std::io::Cursor::new(Vec::new());
+    let mut w = hound::WavWriter::new(&mut buf, spec).unwrap();
+    for i in 0..((seconds * rate as f32) as usize * channels as usize) {
+        w.write_sample(((i as f32 * 0.05).sin() * 12000.0) as i16)
+            .unwrap();
+    }
+    w.finalize().unwrap();
+    buf.into_inner()
+}
+
+async fn speak_json(h: &Harness, audio: Option<Vec<u8>>, session: Option<&str>) -> (u16, Value) {
+    let mut form = reqwest::multipart::Form::new();
+    if let Some(a) = audio {
+        form = form.part(
+            "audio",
+            reqwest::multipart::Part::bytes(a)
+                .file_name("a.wav")
+                .mime_str("audio/wav")
+                .unwrap(),
+        );
+    }
+    if let Some(sid) = session {
+        form = form.text("session_id", sid.to_string());
+    }
+    let r = reqwest::Client::new()
+        .post(format!("{}/api/speech", h.base))
+        .multipart(form)
+        .send()
+        .await
+        .unwrap();
+    (r.status().as_u16(), r.json().await.unwrap_or(Value::Null))
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn speech_json_returns_transcript_reply_audio_and_intermediate(pool: PgPool) {
+    seed(&pool, onehot(0)).await;
+    let f = speech_fixture(
+        "How do I reset the device to factory settings?",
+        "en",
+        0.01,
+        false,
+    );
+    let spoken = f.spoken.clone();
+    let h = harness_with_speech(pool.clone(), cfg(), Some(f.engine)).await;
+    *h.llm.use_tool.lock().unwrap() = true;
+    *h.llm.reply.lock().unwrap() = "Hold the power button for ten seconds [1].".into();
+    let (status, b) = speak_json(&h, Some(tests_support::noise_wav(2.0, 0.4)), Some("sj-1")).await;
+    assert_eq!(status, 200, "{b}");
+    assert_eq!(b["status"], "ok");
+    assert_eq!(b["retry"], false);
+    assert_eq!(
+        b["transcript"],
+        "How do I reset the device to factory settings?"
+    );
+    assert_eq!(
+        b["reply_text"],
+        "Hold the power button for ten seconds [1]."
+    );
+    use base64::Engine as _;
+    let wav = base64::engine::general_purpose::STANDARD
+        .decode(b["audio_base64"].as_str().unwrap())
+        .unwrap();
+    assert_eq!(&wav[..4], b"RIFF");
+    assert_eq!(b["audio_mime"], "audio/wav");
+    let i = &b["intermediate"];
+    assert_eq!(i["transcript"], b["transcript"]);
+    assert!((i["no_speech_prob"].as_f64().unwrap() - 0.01).abs() < 1e-6);
+    assert!(i["avg_logprob"].is_f64());
+    assert_eq!(i["tool_calls"][0]["name"], "search_manuals");
+    assert_eq!(i["citations"][0]["page"], 4);
+    assert_eq!(b["citations"], i["citations"]);
+    for k in ["stt", "llm", "tts", "total"] {
+        assert!(b["timings_ms"][k].is_u64(), "timing {k}");
+    }
+    assert_eq!(
+        spoken.lock().unwrap()[0],
+        "Hold the power button for ten seconds .",
+        "citation not read aloud"
+    );
+    // the turn is stored in the same memory as chat
+    let rows = store::recent_messages(&pool, "sj-1", 10).await.unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].1, "How do I reset the device to factory settings?");
+    // without session_id a private one is created
+    let (status, _) = speak_json(&h, Some(tests_support::noise_wav(2.0, 0.4)), None).await;
+    assert_eq!(status, 200);
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn speech_json_asks_to_repeat_without_calling_the_llm(pool: PgPool) {
+    use voxforte::speech::stt::SttGate;
+    let cases = [
+        ("", "en", 0.0, -0.1),                          // empty transcript
+        ("How do I reset the device", "en", 0.9, -0.1), // high no-speech probability
+        ("How do I reset the device", "en", 0.1, -1.6), // low average log-probability
+    ];
+    for (text, lang, ns, lp) in cases {
+        let f = speech_fixture_lp(text, lang, ns, lp, false);
+        let h = harness_with_speech(pool.clone(), cfg(), Some(f.engine)).await;
+        let (status, b) =
+            speak_json(&h, Some(tests_support::noise_wav(2.0, 0.4)), Some("rp")).await;
+        assert_eq!(status, 200);
+        assert_eq!(b["status"], "retry", "{text:?} {ns} {lp}");
+        assert_eq!(b["retry"], true);
+        assert!(b["message"].as_str().unwrap().contains("repeat"));
+        assert!(
+            b["intermediate"]["no_speech_prob"].is_f64()
+                && b["intermediate"]["avg_logprob"].is_f64()
+        );
+        assert!(b.get("reply_text").is_none() && b.get("audio_base64").is_none());
+        assert_eq!(
+            h.llm.calls.load(Ordering::SeqCst),
+            0,
+            "{text:?}: the LLM was not called"
+        );
+    }
+    // the thresholds are configuration: a lenient gate accepts the doubtful transcript
+    let f = speech_fixture_lp("How do I reset the device", "en", 0.1, -1.6, false);
+    let engine = f.engine.with_gate(SttGate {
+        no_speech_max: 0.6,
+        min_avg_logprob: -2.0,
+    });
+    let h = harness_with_speech(pool, cfg(), Some(engine)).await;
+    *h.llm.reply.lock().unwrap() = "Hello.".into();
+    let (_, b) = speak_json(&h, Some(tests_support::noise_wav(2.0, 0.4)), Some("rp2")).await;
+    assert_eq!(b["status"], "ok");
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn speech_json_validates_the_wav_before_any_engine_runs(pool: PgPool) {
+    let f = speech_fixture("anything at all", "en", 0.0, false);
+    let stt_calls = f.stt_calls.clone();
+    let h = harness_with_speech(pool, cfg(), Some(f.engine)).await;
+    let cases: Vec<(&str, Option<Vec<u8>>, u16, &str)> = vec![
+        (
+            "44.1 kHz",
+            Some(wav_fmt(1.0, 44_100, 1)),
+            415,
+            "unsupported_audio",
+        ),
+        (
+            "stereo",
+            Some(wav_fmt(1.0, 16_000, 2)),
+            415,
+            "unsupported_audio",
+        ),
+        (
+            "garbage",
+            Some(b"not audio at all".to_vec()),
+            415,
+            "unsupported_audio",
+        ),
+        ("empty file", Some(vec![]), 400, "empty_audio"),
+        (
+            "zero seconds",
+            Some(wav_fmt(0.0, 16_000, 1)),
+            400,
+            "empty_audio",
+        ),
+        (
+            "too short",
+            Some(wav_fmt(0.05, 16_000, 1)),
+            400,
+            "audio_too_short",
+        ),
+        (
+            "31 seconds",
+            Some(wav_fmt(31.0, 16_000, 1)),
+            413,
+            "audio_too_long",
+        ),
+        ("no audio field", None, 400, "missing_audio"),
+    ];
+    for (name, audio, status, code) in cases {
+        let (st, b) = speak_json(&h, audio, Some("v1")).await;
+        assert_eq!(
+            (st, b["error"].as_str().unwrap_or("")),
+            (status, code),
+            "{name}: {b}"
+        );
+        let msg = b["message"].as_str().unwrap();
+        assert!(
+            !msg.contains("hound") && !msg.contains("panicked"),
+            "{name}: {msg}"
+        );
+    }
+    let (_, b) = speak_json(&h, Some(wav_fmt(1.0, 44_100, 1)), Some("v1")).await;
+    assert!(b["message"].as_str().unwrap().contains("16 kHz"), "{b}");
+    let (st, _) = speak_json(&h, Some(wav_fmt(1.0, 16_000, 1)), Some("../bad")).await;
+    assert_eq!(st, 400);
+    // 30 s exactly is allowed (silence, so it stops at the silence gate, not at validation)
+    let (st, b) = speak_json(&h, Some(tests_support::silence_wav(30.0)), Some("v1")).await;
+    assert_eq!((st, b["reason"].as_str()), (200, Some("silent")));
+    assert_eq!(stt_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(h.llm.calls.load(Ordering::SeqCst), 0);
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn speech_json_speaks_with_the_voice_of_the_reply_language(pool: PgPool) {
+    let en = Arc::new(Mutex::new(vec![]));
+    let id = Arc::new(Mutex::new(vec![]));
+    let mk = |spoken: &Arc<Mutex<Vec<String>>>| {
+        Arc::new(FakeTts {
+            fail: false,
+            spoken: spoken.clone(),
+        })
+    };
+    let stt = |text: &str, lang: &str| FakeStt {
+        calls: Arc::new(AtomicUsize::new(0)),
+        result: Transcript {
+            text: text.into(),
+            language: Some(lang.into()),
+            no_speech: 0.0,
+            avg_logprob: -0.2,
+        },
+    };
+    for (text, lang, reply, expect_en, expect_id) in [
+        ("How do I reset the device?", "en", "Hold the button.", 1, 0),
+        (
+            "Bagaimana cara mengatur ulang perangkat?",
+            "id",
+            "Tahan tombolnya.",
+            1,
+            1,
+        ),
+    ] {
+        let engine = SpeechEngine::new(Arc::new(stt(text, lang)), mk(&en), 1)
+            .with_voice(voxforte::lang::Lang::En, mk(&en))
+            .with_voice(voxforte::lang::Lang::Id, mk(&id));
+        let h = harness_with_speech(pool.clone(), cfg(), Some(engine)).await;
+        *h.llm.reply.lock().unwrap() = reply.into();
+        let (st, b) = speak_json(&h, Some(tests_support::noise_wav(2.0, 0.4)), Some("voice")).await;
+        assert_eq!((st, b["status"].as_str()), (200, Some("ok")), "{b}");
+        assert_eq!(
+            (en.lock().unwrap().len(), id.lock().unwrap().len()),
+            (expect_en, expect_id),
+            "{lang}"
+        );
+    }
 }

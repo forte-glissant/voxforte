@@ -1,19 +1,49 @@
 //! Model files live outside the image (decision D6): mounted at MODELS_DIR or downloaded on first start.
 
-use super::{SpeechEngine, stt::WhisperStt, tts::PiperTts};
+use super::{
+    SpeechEngine,
+    stt::{SttGate, WhisperStt},
+    tts::PiperTts,
+};
+use crate::lang::Lang;
 use anyhow::Context;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 pub const WHISPER_FILE: &str = "ggml-base.bin";
-pub const VOICE_FILE: &str = "id_ID-news_tts-medium.onnx";
-pub const VOICE_CONFIG_FILE: &str = "id_ID-news_tts-medium.onnx.json";
-/// Config actually passed to Piper (see `patch_voice_config`).
-pub const VOICE_PATCHED_FILE: &str = "id_ID-news_tts-medium.piper.json";
+
+/// A Piper voice: model + config, and the language of the replies it speaks.
+pub struct Voice {
+    pub lang: Lang,
+    pub model: &'static str,
+    pub config: &'static str,
+    /// Config actually passed to Piper (see `patch_voice_config`).
+    pub patched: &'static str,
+    model_url: &'static str,
+    config_url: &'static str,
+}
+
+/// The first voice is the default (English, as the UI); Indonesian answers use the Indonesian voice (D9).
+pub const VOICES: [Voice; 2] = [
+    Voice {
+        lang: Lang::En,
+        model: "en_US-lessac-medium.onnx",
+        config: "en_US-lessac-medium.onnx.json",
+        patched: "en_US-lessac-medium.piper.json",
+        model_url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+        config_url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+    },
+    Voice {
+        lang: Lang::Id,
+        model: "id_ID-news_tts-medium.onnx",
+        config: "id_ID-news_tts-medium.onnx.json",
+        patched: "id_ID-news_tts-medium.piper.json",
+        model_url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/id/id_ID/news_tts/medium/id_ID-news_tts-medium.onnx",
+        config_url: "https://huggingface.co/rhasspy/piper-voices/resolve/main/id/id_ID/news_tts/medium/id_ID-news_tts-medium.onnx.json",
+    },
+];
 
 const WHISPER_URL: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
-const VOICE_URL: &str = "https://huggingface.co/rhasspy/piper-voices/resolve/main/id/id_ID/news_tts/medium/id_ID-news_tts-medium.onnx";
-const VOICE_CONFIG_URL: &str = "https://huggingface.co/rhasspy/piper-voices/resolve/main/id/id_ID/news_tts/medium/id_ID-news_tts-medium.onnx.json";
 
 /// The Piper binary rejects phoneme-map keys longer than one codepoint (the diphthongs
 /// `aɪ aʊ ɔɪ eɪ oʊ` of this voice). Without them it falls back to the two single phonemes.
@@ -40,10 +70,10 @@ pub fn piper_bin(models_dir: &Path) -> PathBuf {
     }
 }
 
-/// What is missing in `dir` (empty = ready to load).
+/// What is missing in `dir` (empty = ready to load). `scripts/fetch_models.sh` fetches (and verifies) the same files.
 pub fn missing_files(dir: &Path) -> Vec<&'static str> {
-    [WHISPER_FILE, VOICE_FILE, VOICE_CONFIG_FILE]
-        .into_iter()
+    std::iter::once(WHISPER_FILE)
+        .chain(VOICES.iter().flat_map(|v| [v.model, v.config]))
         .filter(|f| !dir.join(f).exists())
         .collect()
 }
@@ -69,20 +99,14 @@ pub async fn ensure_models(dir: &Path) -> anyhow::Result<()> {
     let http = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(900))
         .build()?;
-    let urls = [
-        (
-            WHISPER_FILE,
-            std::env::var("WHISPER_MODEL_URL").unwrap_or_else(|_| WHISPER_URL.into()),
-        ),
-        (
-            VOICE_FILE,
-            std::env::var("PIPER_VOICE_URL").unwrap_or_else(|_| VOICE_URL.into()),
-        ),
-        (
-            VOICE_CONFIG_FILE,
-            std::env::var("PIPER_VOICE_CONFIG_URL").unwrap_or_else(|_| VOICE_CONFIG_URL.into()),
-        ),
-    ];
+    let mut urls = vec![(
+        WHISPER_FILE,
+        std::env::var("WHISPER_MODEL_URL").unwrap_or_else(|_| WHISPER_URL.into()),
+    )];
+    for v in &VOICES {
+        urls.push((v.model, v.model_url.to_string()));
+        urls.push((v.config, v.config_url.to_string()));
+    }
     for (file, url) in urls {
         let dest = dir.join(file);
         if !dest.exists() {
@@ -96,20 +120,37 @@ pub async fn ensure_models(dir: &Path) -> anyhow::Result<()> {
 }
 
 /// Load whisper and prepare piper. Blocking (loads a ~150 MB model).
-pub fn load_engine(dir: &Path, language: &str, concurrency: usize) -> anyhow::Result<SpeechEngine> {
+pub fn load_engine(
+    dir: &Path,
+    language: &str,
+    concurrency: usize,
+    gate: SttGate,
+) -> anyhow::Result<SpeechEngine> {
     let missing = missing_files(dir);
     anyhow::ensure!(missing.is_empty(), "missing model files: {missing:?}");
-    let patched = dir.join(VOICE_PATCHED_FILE);
-    let original = std::fs::read_to_string(dir.join(VOICE_CONFIG_FILE))?;
-    std::fs::write(&patched, patch_voice_config(&original)?)?;
     let bin = piper_bin(dir);
     let stt = WhisperStt::load(&dir.join(WHISPER_FILE), language)?;
-    let tts = PiperTts {
-        bin,
-        model: dir.join(VOICE_FILE),
-        config: patched,
-    };
-    Ok(SpeechEngine::new(Arc::new(stt), Arc::new(tts), concurrency))
+    let mut voices = VOICES
+        .iter()
+        .map(|v| -> anyhow::Result<(Lang, Arc<PiperTts>)> {
+            let patched = dir.join(v.patched);
+            let original = std::fs::read_to_string(dir.join(v.config))?;
+            std::fs::write(&patched, patch_voice_config(&original)?)?;
+            let tts = PiperTts {
+                bin: bin.clone(),
+                model: dir.join(v.model),
+                config: patched,
+            };
+            Ok((v.lang, Arc::new(tts)))
+        });
+    let (_, default) = voices.next().expect("at least one voice")?;
+    let mut engine = SpeechEngine::new(Arc::new(stt), default.clone(), concurrency).with_gate(gate);
+    engine = engine.with_voice(VOICES[0].lang, default);
+    for v in voices {
+        let (lang, tts) = v?;
+        engine = engine.with_voice(lang, tts);
+    }
+    Ok(engine)
 }
 
 #[cfg(test)]
@@ -137,9 +178,9 @@ mod tests {
     fn reports_missing_model_files() {
         let d = std::env::temp_dir().join(format!("vox-models-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&d).unwrap();
-        assert_eq!(missing_files(&d).len(), 3);
+        assert_eq!(missing_files(&d).len(), 5);
         std::fs::write(d.join(WHISPER_FILE), b"x").unwrap();
-        assert_eq!(missing_files(&d).len(), 2);
+        assert_eq!(missing_files(&d).len(), 4);
         std::fs::remove_dir_all(d).ok();
     }
 }

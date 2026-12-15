@@ -86,9 +86,14 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/rag", post(rag))
         .route("/api/reset", post(reset))
         .route("/api/chat/reset", post(reset))
+        // 30 s of PCM 16 kHz mono 16-bit is about 1 MB; 2 MiB leaves room for the form framing.
         .route(
             "/api/speech",
-            post(speech).layer(axum::extract::DefaultBodyLimit::max(12 * 1024 * 1024)),
+            post(speech).layer(axum::extract::DefaultBodyLimit::max(2 * 1024 * 1024)),
+        )
+        .route(
+            "/api/speech/stream",
+            post(speech_stream).layer(axum::extract::DefaultBodyLimit::max(2 * 1024 * 1024)),
         )
         .layer(middleware::from_fn_with_state(state.clone(), rate_limit));
 
@@ -273,7 +278,7 @@ async fn chat(
         );
     };
 
-    let (tx, rx) = tokio::sync::mpsc::channel::<Result<Event, Infallible>>(64);
+    let (tx, rx) = tokio::sync::mpsc::channel::<Msg>(64);
     let history_n = st.cfg.history_messages;
     let timeout = std::time::Duration::from_secs(st.cfg.llm_timeout_secs);
     tokio::spawn(async move {
@@ -302,22 +307,26 @@ fn lang_code(l: Lang) -> &'static str {
     if l == Lang::Id { "id" } else { "en" }
 }
 
-fn sse_response(rx: tokio::sync::mpsc::Receiver<Result<Event, Infallible>>) -> Response {
-    Sse::new(ReceiverStream::new(rx))
+/// One event of a turn: name and JSON data. Streamed as SSE, or collected into a JSON response.
+type Msg = (String, serde_json::Value);
+
+fn sse_response(rx: tokio::sync::mpsc::Receiver<Msg>) -> Response {
+    use tokio_stream::StreamExt as _;
+    let stream = ReceiverStream::new(rx).map(|(name, data)| {
+        Ok::<Event, Infallible>(Event::default().event(name).data(data.to_string()))
+    });
+    Sse::new(stream)
         .keep_alive(axum::response::sse::KeepAlive::default())
         .into_response()
 }
 
-/// Sender of SSE events.
+/// Sender of turn events.
 #[allow(non_camel_case_types)]
-struct Sse_(tokio::sync::mpsc::Sender<Result<Event, Infallible>>);
+struct Sse_(tokio::sync::mpsc::Sender<Msg>);
 
 impl Sse_ {
     async fn send(&self, name: &str, data: serde_json::Value) {
-        let _ = self
-            .0
-            .send(Ok(Event::default().event(name).data(data.to_string())))
-            .await;
+        let _ = self.0.send((name.to_string(), data)).await;
     }
 }
 
@@ -481,7 +490,161 @@ fn spoken_lang(t: &crate::speech::stt::Transcript) -> Lang {
     }
 }
 
-async fn speech(
+/// Everything the speech pipeline needs, resolved once the request is known to be usable.
+struct SpeechCtx {
+    pool: PgPool,
+    brain: Brain,
+    engine: Arc<crate::speech::SpeechEngine>,
+    history_n: i64,
+    timeout: std::time::Duration,
+}
+
+fn speech_ctx(st: &AppState) -> Result<SpeechCtx, Response> {
+    if let Err(why) = st.mode_available(Mode::Speech) {
+        return Err(friendly(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "mode_unavailable",
+            &format!("This mode is unavailable right now (missing: {why})."),
+        ));
+    }
+    let (Some(pool), Some(brain), Some(engine)) =
+        (st.pool.clone(), st.brain.clone(), st.speech.get().cloned())
+    else {
+        return Err(friendly(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "mode_unavailable",
+            "This mode is unavailable right now.",
+        ));
+    };
+    Ok(SpeechCtx {
+        pool,
+        brain,
+        engine,
+        history_n: st.cfg.history_messages,
+        timeout: std::time::Duration::from_secs(st.cfg.llm_timeout_secs),
+    })
+}
+
+fn stt_info(t: &crate::speech::stt::Transcript) -> serde_json::Value {
+    json!({"language": t.language, "no_speech_prob": t.no_speech, "avg_logprob": t.avg_logprob})
+}
+
+/// audio -> STT -> the Chat agent (with `search_manuals`) -> TTS. Emits events; never panics the caller.
+/// Only sizes, durations and counts are logged: no audio and no transcript text.
+async fn speech_pipeline(sse: Sse_, ctx: SpeechCtx, session: String, wav: Vec<u8>) {
+    let total = Instant::now();
+    sse.send("state", json!({"state": "transcribing"})).await;
+    let t0 = Instant::now();
+    let bytes = wav.len();
+    let heard = ctx.engine.listen(wav).await;
+    let stt_ms = t0.elapsed().as_millis() as u64;
+    tracing::info!(stage = "stt", bytes, ms = stt_ms, "stt finished");
+    let transcript = match heard {
+        Ok(Heard::Speech(t)) => t,
+        Ok(Heard::Silent) => {
+            sse.send(
+                "unclear",
+                json!({
+                    "reason": "silent",
+                    "message": crate::speech::silent_message(Lang::En),
+                    "transcript": "",
+                    "stt_ms": stt_ms,
+                }),
+            )
+            .await;
+            return;
+        }
+        Ok(Heard::Unclear(t, why)) => {
+            let l = spoken_lang(&t);
+            tracing::info!(stage = "stt", reason = ?why, transcript_chars = t.text.chars().count(),
+                no_speech = t.no_speech, avg_logprob = t.avg_logprob, "transcript not clear enough; LLM skipped");
+            sse.send(
+                "unclear",
+                json!({
+                    "reason": "unclear",
+                    "message": crate::speech::unclear_message(l),
+                    "transcript": t.text,
+                    "stt": stt_info(&t),
+                    "stt_ms": stt_ms,
+                }),
+            )
+            .await;
+            return;
+        }
+        Err(SpeechError::Invalid(e)) => {
+            sse.send(
+                "error",
+                json!({"message": e.message, "code": e.kind.code(), "status": e.kind.status()}),
+            )
+            .await;
+            return;
+        }
+        Err(e) => {
+            tracing::error!(error = %e, "speech failed");
+            sse.send(
+                "error",
+                json!({"message": lang::unavailable(Lang::En), "code": "unavailable", "status": 503}),
+            )
+            .await;
+            return;
+        }
+    };
+    let lang = spoken_lang(&transcript);
+    tracing::info!(stage = "stt", transcript_chars = transcript.text.chars().count(), language = ?transcript.language,
+        no_speech = transcript.no_speech, avg_logprob = transcript.avg_logprob, "transcribed");
+    sse.send(
+        "transcript",
+        json!({"text": transcript.text, "language": lang_code(lang), "stt": stt_info(&transcript)}),
+    )
+    .await;
+    sse.send("state", json!({"state": "thinking"})).await;
+    let turn = Turn {
+        pool: ctx.pool,
+        brain: ctx.brain,
+        history_n: ctx.history_n,
+        timeout: ctx.timeout,
+        session,
+    };
+    let t1 = Instant::now();
+    let Some(answer) = turn.run(&sse, Mode::Speech, &transcript.text, lang).await else {
+        return;
+    };
+    let llm_ms = t1.elapsed().as_millis() as u64;
+    sse.send("state", json!({"state": "speaking"})).await;
+    let t2 = Instant::now();
+    let audio = match ctx.engine.speak(&answer.text, lang).await {
+        Ok(wav) => Some(wav),
+        Err(e) => {
+            tracing::error!(error = %e, "tts failed");
+            None // the text answer is still delivered
+        }
+    };
+    let tts_ms = t2.elapsed().as_millis() as u64;
+    tracing::info!(
+        stage = "tts",
+        ms = tts_ms,
+        bytes = audio.as_ref().map(|a| a.len()),
+        reply_chars = answer.text.chars().count(),
+        "tts finished"
+    );
+    let timings = json!({"stt_ms": stt_ms, "llm_ms": llm_ms, "tts_ms": tts_ms, "total_ms": total.elapsed().as_millis() as u64});
+    tracing::info!(stage = "speech_total", ?timings, "speech turn complete");
+    let mut done = serde_json::to_value(DonePayload::new(&answer, lang_code(lang))).unwrap();
+    done["transcript"] = json!(transcript.text);
+    done["stt"] = stt_info(&transcript);
+    done["timings"] = timings;
+    done["audio_wav_base64"] = match audio {
+        Some(wav) => {
+            use base64::Engine as _;
+            json!(base64::engine::general_purpose::STANDARD.encode(wav))
+        }
+        None => serde_json::Value::Null,
+    };
+    sse.send("done", done).await;
+}
+
+/// `POST /api/speech/stream?session_id=...`: raw WAV body, answer streamed over SSE.
+async fn speech_stream(
     State(st): State<AppState>,
     axum::extract::Query(q): axum::extract::Query<SpeechQuery>,
     body: axum::body::Bytes,
@@ -489,124 +652,156 @@ async fn speech(
     if !valid_session(&q.session_id) {
         return friendly(StatusCode::BAD_REQUEST, "bad_session", "Invalid session.");
     }
-    if let Err(why) = st.mode_available(Mode::Speech) {
-        return friendly(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "mode_unavailable",
-            &format!("This mode is unavailable right now (missing: {why})."),
-        );
+    let ctx = match speech_ctx(&st) {
+        Ok(c) => c,
+        Err(r) => return r,
+    };
+    let (tx, rx) = tokio::sync::mpsc::channel::<Msg>(64);
+    tokio::spawn(speech_pipeline(Sse_(tx), ctx, q.session_id, body.to_vec()));
+    sse_response(rx)
+}
+
+/// `POST /api/speech`: multipart with the WAV in field `audio` (PCM 16 kHz mono) and an optional
+/// `session_id`. One JSON response: transcript, reply text, reply audio and the intermediate output.
+async fn speech(State(st): State<AppState>, mut form: axum::extract::Multipart) -> Response {
+    let mut audio: Option<Vec<u8>> = None;
+    let mut session: Option<String> = None;
+    loop {
+        match form.next_field().await {
+            Ok(Some(field)) => match field.name() {
+                Some("audio") => match field.bytes().await {
+                    Ok(b) => audio = Some(b.to_vec()),
+                    Err(e) => return multipart_failure(&e),
+                },
+                Some("session_id") => session = field.text().await.ok(),
+                _ => {}
+            },
+            Ok(None) => break,
+            Err(e) => return multipart_failure(&e),
+        }
     }
-    let (Some(pool), Some(brain), Some(engine)) =
-        (st.pool.clone(), st.brain.clone(), st.speech.get().cloned())
-    else {
+    let Some(audio) = audio else {
         return friendly(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "mode_unavailable",
-            "This mode is unavailable right now.",
+            StatusCode::BAD_REQUEST,
+            "missing_audio",
+            "Send the recording as multipart form data in the field \"audio\".",
         );
     };
-    let history_n = st.cfg.history_messages;
-    let timeout = std::time::Duration::from_secs(st.cfg.llm_timeout_secs);
-    let (tx, rx) = tokio::sync::mpsc::channel::<Result<Event, Infallible>>(64);
-    tokio::spawn(async move {
-        let sse = Sse_(tx);
-        let total = Instant::now();
-        sse.send("state", json!({"state": "transcribing"})).await;
-        let t0 = Instant::now();
-        // Log sizes and durations only; never audio content or transcripts.
-        let heard = engine.listen(body.to_vec()).await;
-        let stt_ms = t0.elapsed().as_millis() as u64;
-        tracing::info!(
-            stage = "stt",
-            bytes = body.len(),
-            ms = stt_ms,
-            "stt finished"
-        );
-        let transcript = match heard {
-            Ok(Heard::Speech(t)) => t,
-            Ok(Heard::Silent) => {
-                let msg = crate::speech::silent_message(Lang::En);
-                sse.send(
-                    "unclear",
-                    json!({"reason": "silent", "message": msg, "transcript": ""}),
-                )
-                .await;
-                return;
-            }
-            Ok(Heard::Unclear(t)) => {
-                let l = spoken_lang(&t);
-                sse.send(
-                    "unclear",
-                    json!({
-                        "reason": "unclear",
-                        "message": crate::speech::unclear_message(l),
-                        "transcript": t.text,
-                    }),
-                )
-                .await;
-                return;
-            }
-            Err(SpeechError::Invalid(m)) => {
-                sse.send("error", json!({"message": m})).await;
-                return;
-            }
-            Err(e) => {
-                tracing::error!(error = %e, "speech failed");
-                sse.send("error", json!({"message": lang::unavailable(Lang::En)}))
-                    .await;
-                return;
-            }
-        };
-        let lang = spoken_lang(&transcript);
-        sse.send(
-            "transcript",
-            json!({"text": transcript.text, "language": lang_code(lang)}),
+    let session = match session
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+    {
+        Some(s) if valid_session(&s) => s,
+        Some(_) => return friendly(StatusCode::BAD_REQUEST, "bad_session", "Invalid session."),
+        None => format!("speech-{}", uuid::Uuid::new_v4().simple()),
+    };
+    let ctx = match speech_ctx(&st) {
+        Ok(c) => c,
+        Err(r) => return r,
+    };
+
+    let (tx, mut rx) = tokio::sync::mpsc::channel::<Msg>(64);
+    tokio::spawn(speech_pipeline(Sse_(tx), ctx, session, audio));
+    let mut events: std::collections::HashMap<String, serde_json::Value> = Default::default();
+    while let Some((name, data)) = rx.recv().await {
+        events.insert(name, data); // the last event of each name wins; `delta` pieces are not needed
+    }
+    speech_response(events)
+}
+
+fn multipart_failure(e: &axum::extract::multipart::MultipartError) -> Response {
+    let status = e.status();
+    if status == StatusCode::PAYLOAD_TOO_LARGE {
+        friendly(
+            status,
+            "audio_too_large",
+            "The upload is too large. A recording can be at most 30 seconds.",
         )
-        .await;
-        sse.send("state", json!({"state": "thinking"})).await;
-        let turn = Turn {
-            pool,
-            brain,
-            history_n,
-            timeout,
-            session: q.session_id,
-        };
-        let t1 = Instant::now();
-        let Some(answer) = turn.run(&sse, Mode::Speech, &transcript.text, lang).await else {
-            return;
-        };
-        let llm_ms = t1.elapsed().as_millis() as u64;
-        sse.send("state", json!({"state": "speaking"})).await;
-        let t2 = Instant::now();
-        let audio = match engine.speak(&answer.text).await {
-            Ok(wav) => Some(wav),
-            Err(e) => {
-                tracing::error!(error = %e, "tts failed");
-                None // the text answer is still delivered
-            }
-        };
-        let tts_ms = t2.elapsed().as_millis() as u64;
-        tracing::info!(
-            stage = "tts",
-            ms = tts_ms,
-            bytes = audio.as_ref().map(|a| a.len()),
-            "tts finished"
+    } else {
+        friendly(
+            StatusCode::BAD_REQUEST,
+            "bad_request",
+            "The upload could not be read. Send the recording as multipart form data in the field \"audio\".",
+        )
+    }
+}
+
+/// Shape the collected events of one speech turn as the JSON response of `POST /api/speech`.
+fn speech_response(mut ev: std::collections::HashMap<String, serde_json::Value>) -> Response {
+    if let Some(e) = ev.remove("error") {
+        let status = e["status"]
+            .as_u64()
+            .or_else(|| match e["code"].as_str() {
+                Some("rate_limited") => Some(429),
+                Some("timeout") => Some(504),
+                _ => Some(503),
+            })
+            .and_then(|c| u16::try_from(c).ok())
+            .and_then(|c| StatusCode::from_u16(c).ok())
+            .unwrap_or(StatusCode::SERVICE_UNAVAILABLE);
+        let code = e["code"].as_str().unwrap_or("unavailable").to_string();
+        let message = e["message"].as_str().unwrap_or("").to_string();
+        let mut body = json!({"error": code, "message": message});
+        if e["retry"] == true {
+            body["retry"] = json!(true);
+        }
+        return (status, Json(body)).into_response();
+    }
+    if let Some(u) = ev.remove("unclear") {
+        // Not understood: ask the user to repeat. The LLM was not called.
+        return Json(json!({
+            "status": "retry",
+            "retry": true,
+            "reason": u["reason"],
+            "message": u["message"],
+            "transcript": u["transcript"],
+            "intermediate": {
+                "transcript": u["transcript"],
+                "no_speech_prob": u["stt"]["no_speech_prob"],
+                "avg_logprob": u["stt"]["avg_logprob"],
+                "language": u["stt"]["language"],
+                "tool_calls": [],
+                "citations": [],
+            },
+            "timings_ms": {"stt": u["stt_ms"], "llm": 0, "tts": 0},
+        }))
+        .into_response();
+    }
+    let Some(d) = ev.remove("done") else {
+        return friendly(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "unavailable",
+            lang::unavailable(Lang::En),
         );
-        let timings = json!({"stt_ms": stt_ms, "llm_ms": llm_ms, "tts_ms": tts_ms, "total_ms": total.elapsed().as_millis() as u64});
-        tracing::info!(stage = "speech_total", ?timings, "speech turn complete");
-        let mut done = serde_json::to_value(DonePayload::new(&answer, lang_code(lang))).unwrap();
-        done["transcript"] = json!(transcript.text);
-        done["timings"] = timings;
-        done["audio_wav_base64"] = match audio {
-            Some(wav) => {
-                use base64::Engine as _;
-                json!(base64::engine::general_purpose::STANDARD.encode(wav))
-            }
-            None => serde_json::Value::Null,
-        };
-        sse.send("done", done).await;
-    });
-    sse_response(rx)
+    };
+    let tool_calls = d["intermediate"]["raw_response"]["tool_calls"].clone();
+    Json(json!({
+        "status": "ok",
+        "retry": false,
+        "transcript": d["transcript"],
+        "reply_text": d["text"],
+        "audio_base64": d["audio_wav_base64"],
+        "audio_mime": "audio/wav",
+        "language": d["lang"],
+        "abstained": d["abstained"],
+        "citations": d["citations"],
+        "intermediate": {
+            "transcript": d["transcript"],
+            "no_speech_prob": d["stt"]["no_speech_prob"],
+            "avg_logprob": d["stt"]["avg_logprob"],
+            "language": d["stt"]["language"],
+            "tool_calls": if tool_calls.is_null() { json!([]) } else { tool_calls },
+            "citations": d["citations"],
+            "chunks": d["intermediate"]["chunks"],
+        },
+        "timings_ms": {
+            "stt": d["timings"]["stt_ms"],
+            "llm": d["timings"]["llm_ms"],
+            "tts": d["timings"]["tts_ms"],
+            "total": d["timings"]["total_ms"],
+        },
+    }))
+    .into_response()
 }
 
 #[derive(Deserialize)]

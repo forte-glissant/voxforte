@@ -5,8 +5,9 @@ pub mod models;
 pub mod stt;
 pub mod tts;
 
+use crate::lang::Lang;
 use std::sync::Arc;
-use stt::{SttEngine, Transcript};
+use stt::{Doubt, SttEngine, SttGate, Transcript};
 use tts::TtsEngine;
 
 /// Why audio did not reach the LLM. None of these calls the LLM.
@@ -17,20 +18,25 @@ pub enum Heard {
     /// No audible signal (silence / 0 s).
     Silent,
     /// Audio was there but not understandable (noise, cut off).
-    Unclear(Transcript),
+    Unclear(Transcript, Doubt),
 }
 
 #[derive(Debug, thiserror::Error)]
 pub enum SpeechError {
-    #[error("{0}")]
-    Invalid(String),
+    /// The upload was refused (format, duration); no engine ran.
+    #[error("{}", .0.message)]
+    Invalid(audio::AudioError),
     #[error("speech engine failed: {0}")]
     Engine(String),
 }
 
 pub struct SpeechEngine {
     pub stt: Arc<dyn SttEngine>,
+    /// Voice used when there is none for the reply language.
     pub tts: Arc<dyn TtsEngine>,
+    /// Voices by reply language.
+    pub voices: Vec<(Lang, Arc<dyn TtsEngine>)>,
+    pub gate: SttGate,
     /// STT/TTS are CPU-bound: at most this many run at once.
     pub permits: Arc<tokio::sync::Semaphore>,
 }
@@ -40,13 +46,31 @@ impl SpeechEngine {
         Self {
             stt,
             tts,
+            voices: Vec::new(),
+            gate: SttGate::default(),
             permits: Arc::new(tokio::sync::Semaphore::new(concurrency.max(1))),
         }
     }
 
+    pub fn with_voice(mut self, lang: Lang, tts: Arc<dyn TtsEngine>) -> Self {
+        self.voices.push((lang, tts));
+        self
+    }
+
+    pub fn with_gate(mut self, gate: SttGate) -> Self {
+        self.gate = gate;
+        self
+    }
+
     /// Decode, gate (silence, unclear) and transcribe an uploaded WAV.
     pub async fn listen(&self, wav: Vec<u8>) -> Result<Heard, SpeechError> {
-        let pcm = audio::parse_wav(&wav).map_err(|e| SpeechError::Invalid(e.to_string()))?;
+        let pcm = audio::parse_wav(&wav).map_err(SpeechError::Invalid)?;
+        tracing::info!(
+            stage = "audio",
+            bytes = wav.len(),
+            seconds = pcm.seconds,
+            "audio received"
+        );
         if audio::is_silent(&pcm.samples) {
             return Ok(Heard::Silent);
         }
@@ -61,25 +85,29 @@ impl SpeechEngine {
             .await
             .map_err(|e| SpeechError::Engine(e.to_string()))?
             .map_err(|e| SpeechError::Engine(e.to_string()))?;
-        Ok(if stt::is_unclear(&t) {
-            Heard::Unclear(t)
-        } else {
-            Heard::Speech(t)
+        Ok(match stt::doubt(&t, &self.gate) {
+            Some(why) => Heard::Unclear(t, why),
+            None => Heard::Speech(t),
         })
     }
 
-    /// Synthesize a reply into WAV bytes.
-    pub async fn speak(&self, reply: &str) -> Result<Vec<u8>, SpeechError> {
+    /// Synthesize a reply into WAV bytes with the voice for `lang`.
+    pub async fn speak(&self, reply: &str, lang: Lang) -> Result<Vec<u8>, SpeechError> {
         let text = tts::clean_for_speech(reply);
         if text.is_empty() {
-            return Err(SpeechError::Invalid("nothing to speak".into()));
+            return Err(SpeechError::Engine("nothing to speak".into()));
         }
         let _permit = self
             .permits
             .acquire()
             .await
             .map_err(|e| SpeechError::Engine(e.to_string()))?;
-        let tts = self.tts.clone();
+        let tts = self
+            .voices
+            .iter()
+            .find(|(l, _)| *l == lang)
+            .map(|(_, t)| t.clone())
+            .unwrap_or_else(|| self.tts.clone());
         tokio::task::spawn_blocking(move || tts.synthesize(&text))
             .await
             .map_err(|e| SpeechError::Engine(e.to_string()))?

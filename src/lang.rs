@@ -1,6 +1,6 @@
 //! Language detection (Indonesian vs English) and fixed user-facing messages.
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Lang {
     Id,
     En,

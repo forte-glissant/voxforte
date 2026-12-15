@@ -156,6 +156,10 @@ async fn main() -> anyhow::Result<()> {
     {
         let slot = state.speech.clone();
         let dir = cfg.models_dir.clone();
+        let gate = voxforte::speech::stt::SttGate {
+            no_speech_max: cfg.stt_no_speech_max,
+            min_avg_logprob: cfg.stt_min_avg_logprob,
+        };
         let language = std::env::var("WHISPER_LANGUAGE").unwrap_or_else(|_| "auto".into());
         tokio::spawn(async move {
             if let Err(e) = voxforte::speech::models::ensure_models(&dir).await {
@@ -163,7 +167,7 @@ async fn main() -> anyhow::Result<()> {
                 return;
             }
             match tokio::task::spawn_blocking(move || {
-                voxforte::speech::models::load_engine(&dir, &language, 2)
+                voxforte::speech::models::load_engine(&dir, &language, 2, gate)
             })
             .await
             {

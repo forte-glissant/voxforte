@@ -24,6 +24,10 @@ pub struct Config {
     pub history_messages: i64,
     /// Hard limit for one LLM turn (seconds); LLM_TIMEOUT_SECS.
     pub llm_timeout_secs: u64,
+    /// Speech: above this no-speech probability the audio is not sent to the LLM (STT_NO_SPEECH_MAX).
+    pub stt_no_speech_max: f32,
+    /// Speech: below this average token log-probability the transcript is not sent (STT_MIN_AVG_LOGPROB).
+    pub stt_min_avg_logprob: f32,
     pub rate_limit_per_minute: usize,
 }
 
@@ -75,6 +79,8 @@ impl Config {
             max_input_chars: parse("MAX_INPUT_CHARS", 4000),
             history_messages: parse("HISTORY_MESSAGES", 10),
             llm_timeout_secs: parse("LLM_TIMEOUT_SECS", 60),
+            stt_no_speech_max: parse("STT_NO_SPEECH_MAX", 0.6),
+            stt_min_avg_logprob: parse("STT_MIN_AVG_LOGPROB", -1.0),
             rate_limit_per_minute: parse("RATE_LIMIT_PER_MINUTE", 10),
         }
     }
@@ -137,6 +143,8 @@ mod tests {
             max_input_chars: 4000,
             history_messages: 10,
             llm_timeout_secs: 60,
+            stt_no_speech_max: 0.6,
+            stt_min_avg_logprob: -1.0,
             rate_limit_per_minute: 10,
         }
     }
