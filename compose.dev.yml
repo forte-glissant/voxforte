@@ -1,6 +1,18 @@
-# Development only: expose the compose database on localhost so host tools (cargo test, ingest) can reach it.
-#   docker compose -f compose.yml -f compose.dev.yml up -d db
 services:
   db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: vox
+      POSTGRES_DB: vox
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}
     ports:
-      - "127.0.0.1:55433:5432"
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vox -d vox"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  pgdata:

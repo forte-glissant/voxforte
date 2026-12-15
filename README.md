@@ -43,6 +43,8 @@ answer actually cites) and `intermediate` (`chunks` with `vector_score`, `text_s
 `timings_ms` per stage; `model`; `usage`).
 
 * Empty question: `400`. Longer than `MAX_INPUT_CHARS`: `413`. Neither calls any external service.
+* Note: `/api/rag` does not apply `LLM_TIMEOUT_SECS` yet (only chat and speech do); a slow model call is
+  bounded by the HTTP client only.
 * **Abstain in two layers.** (1) If the best cosine score is below `RAG_MIN_SCORE`, the fixed abstain message is
   returned and the LLM is not called. (2) Otherwise Claude must answer only from the numbered context, treat chunk
   text as data, cite `[n]`, and output the exact abstain message when the context has no answer. An answer
@@ -88,7 +90,9 @@ The abstain threshold uses the vector score only, because it is the one that is 
 ## Development
 
 ```bash
-docker compose -f compose.yml -f compose.dev.yml up -d db   # database on 127.0.0.1:55433
+# set POSTGRES_PASSWORD in .env, then start the development database (127.0.0.1:5432, user/db `vox`)
+docker compose -f compose.dev.yml up -d db
+# DATABASE_URL=postgres://vox:<POSTGRES_PASSWORD>@127.0.0.1:5432/vox
 cargo test        # needs DATABASE_URL pointing at that database
 cargo clippy --all-targets -- -D warnings
 ```

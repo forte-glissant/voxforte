@@ -25,7 +25,7 @@ deadline **18 Des 2026**. Sumber kebenaran: `docs/prd.md` (PRD), `docs/plan.md` 
 - Build: `cargo build --release` · Frontend: `cd web && npm ci && npm run build`
 - Test: `cargo test` · Lint: `cargo clippy --all-targets -- -D warnings` dan `cargo fmt --check`
 - Run lokal: `cargo run` (port 8000; butuh Postgres + `.env`) · Ingest: `cargo run -- ingest [--force]` · Kalibrasi retrieval: `cargo run -- probe "pertanyaan" ...`
-- Tes DB (butuh Postgres+pgvector): `docker compose -f compose.yml -f compose.dev.yml up -d db`, lalu `DATABASE_URL` dari `.env` dengan host `db` diganti `127.0.0.1:55433`, `cargo test`
+- Tes DB (butuh Postgres+pgvector): isi `POSTGRES_PASSWORD` di `.env`, `docker compose -f compose.dev.yml up -d db` (127.0.0.1:5432, user/db `vox`), set `DATABASE_URL=postgres://vox:<POSTGRES_PASSWORD>@127.0.0.1:5432/vox`, lalu `cargo test`
 - Docker: `docker build -t forteglissant/voxforte:dev .` lalu `docker run -p 8000:8000 --env-file .env ...`
 - Health: `curl localhost:8000/health`
 
