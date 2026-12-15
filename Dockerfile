@@ -4,6 +4,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libs
     && rm -rf /var/lib/apt/lists/* && cargo install cargo-chef --locked
 WORKDIR /app
 
+FROM node:22-slim AS web
+WORKDIR /web
+# .npmrc carries legacy-peer-deps=true (orb-ui lists livekit-client as a peer we do not use).
+COPY web/package.json web/package-lock.json web/.npmrc ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
+
 FROM chef AS planner
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
@@ -23,6 +31,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 RUN useradd --system --uid 10001 --create-home voxforte
 WORKDIR /app
 COPY --from=builder /app/target/release/voxforte /usr/local/bin/voxforte
+COPY --from=web /web/dist /app/web/dist
 COPY data/manuals /app/data/manuals
 ENV PORT=8000 MANUALS_DIR=/app/data/manuals MODELS_DIR=/app/models RUST_LOG=info
 USER voxforte
