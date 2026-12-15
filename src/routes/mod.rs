@@ -482,6 +482,11 @@ struct SpeechQuery {
     session_id: String,
 }
 
+#[derive(Deserialize)]
+struct SpeechQueryOpt {
+    session_id: Option<String>,
+}
+
 /// Language of a spoken question: Whisper's detection first, text heuristic as backup.
 fn spoken_lang(t: &crate::speech::stt::Transcript) -> Lang {
     match t.language.as_deref() {
@@ -663,7 +668,18 @@ async fn speech_stream(
 
 /// `POST /api/speech`: multipart with the WAV in field `audio` (PCM 16 kHz mono) and an optional
 /// `session_id`. One JSON response: transcript, reply text, reply audio and the intermediate output.
-async fn speech(State(st): State<AppState>, mut form: axum::extract::Multipart) -> Response {
+async fn speech(
+    State(st): State<AppState>,
+    axum::extract::Query(q): axum::extract::Query<SpeechQueryOpt>,
+    form: Result<axum::extract::Multipart, axum::extract::multipart::MultipartRejection>,
+) -> Response {
+    let Ok(mut form) = form else {
+        return friendly(
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            "not_multipart",
+            "Send the recording as multipart/form-data with the WAV in the field \"audio\". To post the raw WAV body, use /api/speech/stream?session_id=...",
+        );
+    };
     let mut audio: Option<Vec<u8>> = None;
     let mut session: Option<String> = None;
     loop {
@@ -687,7 +703,9 @@ async fn speech(State(st): State<AppState>, mut form: axum::extract::Multipart) 
             "Send the recording as multipart form data in the field \"audio\".",
         );
     };
+    // The form field wins; `?session_id=` in the URL is accepted as well.
     let session = match session
+        .or(q.session_id)
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
     {

@@ -64,7 +64,17 @@ impl SpeechEngine {
 
     /// Decode, gate (silence, unclear) and transcribe an uploaded WAV.
     pub async fn listen(&self, wav: Vec<u8>) -> Result<Heard, SpeechError> {
-        let pcm = audio::parse_wav(&wav).map_err(SpeechError::Invalid)?;
+        let pcm = audio::parse_wav(&wav).map_err(|e| {
+            // Diagnosis without content: size, whether it looks like a WAV, and why it was refused.
+            tracing::warn!(
+                stage = "audio",
+                rejected = e.kind.code(),
+                bytes = wav.len(),
+                riff_header = wav.starts_with(b"RIFF"),
+                "audio refused"
+            );
+            SpeechError::Invalid(e)
+        })?;
         tracing::info!(
             stage = "audio",
             bytes = wav.len(),

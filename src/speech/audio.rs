@@ -73,6 +73,16 @@ pub fn parse_wav(bytes: &[u8]) -> Result<Pcm, AudioError> {
             "The audio is empty. Please record again.",
         ));
     }
+    // A WAV always starts with "RIFF". Anything else is not a WAV at all: most often a multipart form
+    // posted to the raw-body endpoint, whose boundary ("----...") reaches the decoder instead.
+    if !bytes.starts_with(b"RIFF") {
+        return Err(AudioError::new(
+            Rejection::Unsupported,
+            format!(
+                "The upload is not a WAV file (it does not start with a RIFF header). If you sent a multipart form, post it to /api/speech; the raw-body endpoint is /api/speech/stream. {FORMAT_HELP}"
+            ),
+        ));
+    }
     let unsupported = || {
         AudioError::new(
             Rejection::Unsupported,
@@ -274,6 +284,15 @@ pub mod tests {
         let kind = |b: &[u8]| parse_wav(b).unwrap_err().kind;
         assert_eq!(kind(&[]), Rejection::Empty);
         assert_eq!(kind(b"definitely not a wav file"), Rejection::Unsupported);
+        let multipart = b"------------------------abc\r\nContent-Disposition: form-data; name=\"audio\"\r\n\r\nRIFF";
+        let e = parse_wav(multipart).unwrap_err();
+        assert!(
+            e.message.contains("RIFF")
+                && e.message.contains("multipart")
+                && e.message.contains("/api/speech"),
+            "{}",
+            e.message
+        );
         assert_eq!(
             kind(&wav_bytes(&[], 16_000, 1)),
             Rejection::Empty,

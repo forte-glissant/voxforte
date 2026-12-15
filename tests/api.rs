@@ -1455,3 +1455,109 @@ async fn speech_json_speaks_with_the_voice_of_the_reply_language(pool: PgPool) {
         );
     }
 }
+
+/// What `curl -F audio=@file.wav "…/api/speech?session_id=x"` sends: the part's content type varies by client.
+async fn speak_curl_style(
+    h: &Harness,
+    wav: Vec<u8>,
+    part_mime: Option<&str>,
+    url_query: &str,
+) -> (u16, Value) {
+    let mut part = reqwest::multipart::Part::bytes(wav).file_name("clean-reset.wav");
+    if let Some(m) = part_mime {
+        part = part.mime_str(m).unwrap();
+    }
+    let form = reqwest::multipart::Form::new().part("audio", part);
+    let r = reqwest::Client::new()
+        .post(format!("{}/api/speech{url_query}", h.base))
+        .multipart(form)
+        .send()
+        .await
+        .unwrap();
+    (r.status().as_u16(), r.json().await.unwrap_or(Value::Null))
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn speech_accepts_a_valid_16k_mono_wav_uploaded_like_curl_does(pool: PgPool) {
+    // 13.5 s, PCM 16-bit, 16 kHz, mono, standard 44-byte header: the shape of the reported file
+    let wav = wav_fmt(13.5, 16_000, 1);
+    assert_eq!(&wav[..4], b"RIFF");
+    assert_eq!(wav.len(), 44 + 13_500 * 32);
+    let f = speech_fixture(
+        "How do I reset the device to factory settings?",
+        "en",
+        0.01,
+        false,
+    );
+    let stt_calls = f.stt_calls.clone();
+    let h = harness_with_speech(pool.clone(), cfg(), Some(f.engine)).await;
+    *h.llm.reply.lock().unwrap() = "Hold the power button for ten seconds.".into();
+    for (i, mime) in [
+        None,
+        Some("application/octet-stream"),
+        Some("audio/wav"),
+        Some("audio/x-wav"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let (status, b) = speak_curl_style(&h, wav.clone(), mime, "?session_id=x").await;
+        assert_eq!(
+            (status, b["status"].as_str()),
+            (200, Some("ok")),
+            "part mime {mime:?}: {b}"
+        );
+        assert_eq!(
+            b["transcript"],
+            "How do I reset the device to factory settings?"
+        );
+        assert_eq!(stt_calls.load(Ordering::SeqCst), i + 1);
+    }
+    // `?session_id=x` was honoured: 4 turns = 8 stored messages, all under "x"
+    assert_eq!(
+        store::recent_messages(&pool, "x", 50).await.unwrap().len(),
+        8
+    );
+}
+
+#[sqlx::test(migrations = "./migrations")]
+async fn speech_explains_a_multipart_form_sent_to_the_raw_endpoint_and_vice_versa(pool: PgPool) {
+    let f = speech_fixture("anything at all", "en", 0.0, false);
+    let stt_calls = f.stt_calls.clone();
+    let h = harness_with_speech(pool, cfg(), Some(f.engine)).await;
+    let wav = wav_fmt(2.0, 16_000, 1);
+    // multipart form -> raw-body endpoint: the boundary is not a WAV; the error says what to do
+    let form = reqwest::multipart::Form::new().part(
+        "audio",
+        reqwest::multipart::Part::bytes(wav.clone()).file_name("a.wav"),
+    );
+    let r = reqwest::Client::new()
+        .post(format!("{}/api/speech/stream?session_id=x", h.base))
+        .multipart(form)
+        .send()
+        .await
+        .unwrap();
+    let text = r.text().await.unwrap();
+    assert!(
+        text.contains("does not start with a RIFF header") && text.contains("multipart"),
+        "{text}"
+    );
+    // raw WAV body -> multipart endpoint: a clear JSON 415, not a raw rejection
+    let r = reqwest::Client::new()
+        .post(format!("{}/api/speech", h.base))
+        .body(wav)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 415);
+    let b: Value = r.json().await.unwrap();
+    assert_eq!(b["error"], "not_multipart");
+    assert!(
+        b["message"]
+            .as_str()
+            .unwrap()
+            .contains("/api/speech/stream")
+    );
+    assert_eq!(stt_calls.load(Ordering::SeqCst), 0);
+    assert_eq!(h.llm.calls.load(Ordering::SeqCst), 0);
+}
