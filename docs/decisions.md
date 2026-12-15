@@ -1,0 +1,60 @@
+# Keputusan VoxForte
+
+Keputusan yang sudah dikonfirmasi user (15 Des 2026). Bila bentrok dengan `prd.md`, file ini menang.
+
+## D1. Cara menjalankan: image app + compose.yml
+- PRD menulis `docker run` tunggal, tetapi aplikasi butuh pgvector.
+- Diputuskan: satu image app (`forteglissant/voxforte`) plus `compose.yml` kecil (app + `pgvector/pgvector`).
+- `compose.yml` dan perintah `docker compose up` dimuat di README Docker Hub, beserta daftar ENV dan port 8000.
+- Pengaruh: `docker run` tunggal di PRD tidak lagi jadi satu-satunya cara; bukti uji pull memakai compose.
+
+## D2. Audio: rekam di browser lalu REST
+- Diputuskan mengikuti bagian Backend PRD, bukan fitur WebSocket Must-have.
+- Browser merekam (tap to start/stop), lalu mengirim audio utuh lewat satu request REST.
+- Teks jawaban tetap ditampilkan bertahap (streaming, mis. SSE) dan state dikirim sebagai event.
+- Pengaruh: VAD dan barge-in tetap ditunda ke v1.1; kriteria "satu koneksi WebSocket" pada PRD dilonggarkan.
+
+## D3. Pesan abstain mengikuti bahasa pertanyaan
+- Catatan: PRD sebenarnya menulis pesan abstain dalam English ("That's outside my scope. Try asking something else."), bukan Indonesia.
+- Diputuskan: pertanyaan English dijawab abstain English (teks PRD), pertanyaan Indonesia dijawab abstain Indonesia.
+- Dua versi pesan disimpan sebagai konstanta tetap supaya bisa dites dengan `cargo test`. UI tetap English.
+
+## D4. Tafsiran "Chatbot utama, RAG dan Speech sebagai tool"
+- Satu agent Chat (rig + Claude) memegang semua percakapan dan memanggil tool `search_manuals` (RAG).
+- Mode Speech = STT → agent yang sama → TTS.
+- "LangChain agent" di PRD dibaca sebagai agent rig.
+- Mode RAG di UI = agent diwajibkan memakai `search_manuals` dan abstain bila skor di bawah ambang.
+
+## D5. Dataset dikurangi jadi 10 manual
+- 10 PDF di `data/manuals/` adalah dataset resmi (PRD menyebut 30). Semua angka "30" di PRD dibaca 10.
+
+## D6. Model di luar image
+- Bobot Whisper (`ggml-base.bin` ~142 MB, atau `ggml-small-q5_1.bin` ~190 MB bila perlu akurasi) dan voice Piper `id_ID-news_tts-medium.onnx` (~63 MB) tidak di-COPY ke image.
+- Disimpan di volume `./models:/app/models` (compose.yml) atau diunduh otomatis `entrypoint.sh` saat startup bila belum ada. Target image 150–200 MB.
+- Optimasi: `strip = true`, `lto = true`, `codegen-units = 1` di `[profile.release]`; hapus apt cache di tahap runtime.
+
+## D7. Orkestrasi memakai rig saja
+- Tidak ada LangChain; agent dan tool lewat rig.
+
+## D8. Desain mengikuti Glissant Design Kit v5
+- Menggantikan bagian Design System PRD (Azure Blue, Inter, dst.). Pekerjaan UI lewat agent `glissant-designer`.
+
+## D9. TTS: Piper sebagai proses terpisah, voice Indonesia
+- Tetap Piper dengan voice `id_ID-news_tts-medium`, dipanggil dari Rust lewat `tokio::process` (bukan crate, bukan ort/candle).
+- Kokoro ditolak: tidak punya suara Indonesia (perlu dicek ulang di model card bila ingin dipertimbangkan lagi).
+- Biner Piper masuk image (membawa phonemizer sendiri); ukurannya dicek 16 Des terhadap target 150–200 MB.
+- Unduh model saat startup diterima (D6); `/health` melaporkan Speech tidak tersedia sampai model ada.
+
+## D10. Ambang abstain dikalibrasi dari data asli (15 Des)
+- `probe` pada 10 manual lampu panggung: skor kemiripan terbaik pertanyaan in-scope 0.52–0.63, out-of-scope (presiden, harga, puisi) 0.37–0.46.
+- `MIN_SIMILARITY` default 0.35 → **0.49** (celah sempit, ±0.07; verifikasi ulang dengan golden set 20 pertanyaan).
+- Chunk dengan encoding rusak (karakter `æ`, rasio huruf/angka rendah) tidak diindeks; PDF ALPHA WASH 300 (`f54caaaafd593c`) kehilangan sekitar 45% chunk-nya. Pergantian file lebih bersih bila ada.
+- `ingest` menghapus dokumen yang filenya sudah tidak ada; `ingest --force` memaksa indeks ulang.
+
+## D11. Ingest: pdftotext utama, pdf-extract sebagai fallback per halaman (15 Des)
+- Perbandingan pada 3 PDF (ALPHA BEAM 700, SUPERSHARPY, ALPHA WASH 300): `pdftotext` lebih lengkap (pada SUPERSHARPY `pdf-extract` kehilangan teks: "ambient temperature" 0 dari 2, "safety" 6 dari 13), tetapi menghasilkan karakter `æ` di ALPHA WASH 300 (font encoding rusak) sementara `pdf-extract` bersih di sana. Nomor halaman identik.
+- Keputusan: `pdftotext` dulu; halaman yang encodingnya rusak (≥3 karakter `æ`) diganti dari `pdf-extract` bila hasilnya bersih; `pdf-extract` juga jadi upaya terakhir bila poppler gagal. Hasil: ALPHA WASH 300 pulih 40/40 halaman.
+- Chunk 800 karakter, overlap 120 (`CHUNK_SIZE`, `CHUNK_OVERLAP`); model `VOYAGE_MODEL` (default `voyage-3.5`), dimensi 1024, retry 429/5xx (backoff 1, 2, 4, 8 dtk, hormati `Retry-After`, maks 5 percobaan).
+- Idempoten lewat `content_hash` = sha256(file|halaman|isi), `ON CONFLICT (doc_id, content_hash) DO NOTHING`; hanya chunk baru yang di-embed. Mengubah ukuran chunk memicu indeks ulang otomatis.
+- Server otomatis ingest saat start hanya bila tabel `chunks` kosong. Hasil dataset: 10 dokumen, 3651 chunk, 0 dilewati, 189 dtk; ingest ulang 1,2 dtk tanpa embedding baru.
+- Ambang abstain 0.49 tetap valid setelah chunk 800/120 (in-scope ≥ 0.522, out-of-scope ≤ 0.451).

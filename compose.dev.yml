@@ -1,0 +1,6 @@
+# Development only: expose the compose database on localhost so host tools (cargo test, ingest) can reach it.
+#   docker compose -f compose.yml -f compose.dev.yml up -d db
+services:
+  db:
+    ports:
+      - "127.0.0.1:55433:5432"

@@ -1,0 +1,29 @@
+# Run: cp .env.example .env  (fill in keys), then: docker compose up -d
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: voxforte
+      POSTGRES_PASSWORD: voxforte
+      POSTGRES_DB: voxforte
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voxforte -d voxforte"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    image: forteglissant/voxforte:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://voxforte:voxforte@db:5432/voxforte
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models
+volumes:
+  pgdata:

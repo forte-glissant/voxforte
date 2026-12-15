@@ -1,0 +1,140 @@
+//! Language detection (Indonesian vs English) and fixed user-facing messages.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Lang {
+    Id,
+    En,
+}
+
+const ID_WORDS: &[&str] = &[
+    "apa",
+    "bagaimana",
+    "cara",
+    "yang",
+    "dan",
+    "di",
+    "ke",
+    "dari",
+    "untuk",
+    "dengan",
+    "ini",
+    "itu",
+    "saya",
+    "kamu",
+    "anda",
+    "tidak",
+    "bisa",
+    "apakah",
+    "siapa",
+    "kapan",
+    "dimana",
+    "mengapa",
+    "kenapa",
+    "berapa",
+    "adalah",
+    "pada",
+    "atau",
+    "jika",
+    "agar",
+    "perangkat",
+    "suhu",
+    "mengatur",
+    "ulang",
+    "tolong",
+    "halo",
+    "kembali",
+    "pengaturan",
+    "pabrik",
+    "langkah",
+    "selanjutnya",
+    "bagaimanakah",
+    "harga",
+    "buatkan",
+];
+
+/// Heuristic: Indonesian if at least two (or a third of all) words are common Indonesian words.
+pub fn detect(text: &str) -> Lang {
+    let words: Vec<String> = text
+        .split(|c: char| !c.is_alphabetic())
+        .filter(|w| !w.is_empty())
+        .map(|w| w.to_lowercase())
+        .collect();
+    if words.is_empty() {
+        return Lang::En;
+    }
+    let hits = words
+        .iter()
+        .filter(|w| ID_WORDS.contains(&w.as_str()))
+        .count();
+    if hits >= 2 || hits * 3 >= words.len() {
+        Lang::Id
+    } else {
+        Lang::En
+    }
+}
+
+pub const ABSTAIN_EN: &str = "That's outside my scope. Try asking something else.";
+pub const ABSTAIN_ID: &str = "Itu di luar cakupan saya. Coba tanyakan hal lain.";
+
+pub fn abstain(lang: Lang) -> &'static str {
+    match lang {
+        Lang::En => ABSTAIN_EN,
+        Lang::Id => ABSTAIN_ID,
+    }
+}
+
+pub fn empty_input(lang: Lang) -> &'static str {
+    match lang {
+        Lang::En => "Please enter a question or message.",
+        Lang::Id => "Silakan masukkan pertanyaan atau pesan.",
+    }
+}
+
+pub fn too_long(lang: Lang, max: usize) -> String {
+    match lang {
+        Lang::En => format!("That message is too long. Please keep it under {max} characters."),
+        Lang::Id => format!("Pesan terlalu panjang. Mohon batasi di bawah {max} karakter."),
+    }
+}
+
+pub fn unavailable(lang: Lang) -> &'static str {
+    match lang {
+        Lang::En => "The assistant is temporarily unavailable. Please try again in a moment.",
+        Lang::Id => "Asisten sedang tidak tersedia. Silakan coba lagi sebentar lagi.",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_indonesian_and_english() {
+        assert_eq!(
+            detect("Bagaimana cara mengatur ulang perangkat ini?"),
+            Lang::Id
+        );
+        assert_eq!(
+            detect("Berapa suhu operasi yang direkomendasikan?"),
+            Lang::Id
+        );
+        assert_eq!(
+            detect("What is the recommended operating temperature?"),
+            Lang::En
+        );
+        assert_eq!(
+            detect("How do I reset the device to factory settings?"),
+            Lang::En
+        );
+        assert_eq!(detect(""), Lang::En);
+    }
+
+    #[test]
+    fn abstain_messages_are_fixed() {
+        assert_eq!(
+            abstain(Lang::En),
+            "That's outside my scope. Try asking something else."
+        );
+        assert!(abstain(Lang::Id).starts_with("Itu di luar"));
+    }
+}

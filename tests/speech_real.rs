@@ -1,0 +1,63 @@
+//! Round trip with the real models (skipped when `models/` is not populated):
+//! Piper speaks a sentence, Whisper must transcribe it back. Also noise / silence handling.
+
+use std::path::Path;
+use voxforte::speech::{Heard, audio::tests_support, models};
+
+fn engine() -> Option<voxforte::speech::SpeechEngine> {
+    let dir = Path::new("models");
+    if !models::missing_files(dir).is_empty() || !models::piper_bin(dir).exists() {
+        eprintln!("SKIP: models/ not populated");
+        return None;
+    }
+    Some(
+        models::load_engine(dir, &std::env::var("T_LANG").unwrap_or("auto".into()), 1)
+            .expect("load engine"),
+    )
+}
+
+#[tokio::test]
+async fn piper_speech_is_transcribed_back_by_whisper() {
+    let Some(e) = engine() else { return };
+    let wav = e
+        .speak("Bagaimana cara mengatur ulang perangkat ke pengaturan pabrik?")
+        .await
+        .unwrap();
+    assert!(wav.len() > 20_000);
+    match e.listen(wav).await.unwrap() {
+        Heard::Speech(t) => {
+            let text = t.text.to_lowercase();
+            eprintln!("transcript: {text:?} lang={:?}", t.language);
+            assert!(
+                text.contains("pengaturan")
+                    || text.contains("pabrik")
+                    || text.contains("perangkat"),
+                "got {text:?}"
+            );
+        }
+        other => panic!("expected clear speech, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn silence_and_noise_never_reach_the_llm() {
+    let Some(e) = engine() else { return };
+    // 2 s of digital silence
+    assert_eq!(
+        e.listen(tests_support::silence_wav(2.0)).await.unwrap(),
+        Heard::Silent
+    );
+    // 3 s of loud pseudo-random noise: must not be treated as clear speech
+    let noise = tests_support::noise_wav(3.0, 0.5);
+    match e.listen(noise).await.unwrap() {
+        Heard::Speech(t) => panic!("noise was accepted as speech: {t:?}"),
+        Heard::Silent | Heard::Unclear(_) => {}
+    }
+}
+
+#[tokio::test]
+async fn invalid_audio_is_an_invalid_error_not_a_panic() {
+    let Some(e) = engine() else { return };
+    assert!(e.listen(vec![]).await.is_err());
+    assert!(e.listen(b"RIFFxxxxWAVEgarbage".to_vec()).await.is_err());
+}
