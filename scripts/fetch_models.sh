@@ -6,7 +6,7 @@
 #   scripts/fetch_models.sh --no-piper skip the Piper binary (models only)
 #
 # Environment: MODELS_DIR (default: <repo>/models), KEEP_FULL_PIPER=1 (do not prune unused Piper files).
-# Models are not part of the Docker image (decision D6); they live in the ./models volume.
+# The Dockerfile runs this script in a build stage and bakes the result into the image (decision D15).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

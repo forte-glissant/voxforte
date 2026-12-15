@@ -28,7 +28,7 @@ Keputusan yang sudah dikonfirmasi user (15 Des 2026). Bila bentrok dengan `prd.m
 ## D5. Dataset dikurangi jadi 10 manual
 - 10 PDF di `data/manuals/` adalah dataset resmi (PRD menyebut 30). Semua angka "30" di PRD dibaca 10.
 
-## D6. Model di luar image
+## D6. Model di luar image (DIGANTI oleh D15)
 - Bobot Whisper (`ggml-base.bin` ~142 MB, atau `ggml-small-q5_1.bin` ~190 MB bila perlu akurasi) dan voice Piper `id_ID-news_tts-medium.onnx` (~63 MB) tidak di-COPY ke image.
 - Disimpan di volume `./models:/app/models` (compose.yml) atau diunduh otomatis `entrypoint.sh` saat startup bila belum ada. Target image 150–200 MB.
 - Optimasi: `strip = true`, `lto = true`, `codegen-units = 1` di `[profile.release]`; hapus apt cache di tahap runtime.
@@ -82,3 +82,10 @@ Keputusan yang sudah dikonfirmasi user (15 Des 2026). Bila bentrok dengan `prd.m
 - **Suara: dua, bukan satu.** Permintaan menyebut `en_US-lessac-medium`, sedangkan D9 memutuskan suara Indonesia karena pengguna menjawab "tetap Indonesia". Keduanya dipakai: balasan Inggris → lessac, balasan Indonesia → `id_ID-news_tts-medium`. Suara Inggris membaca teks Indonesia tidak dapat dipahami.
 - Piper: biner standalone rhasspy/piper 2023.11.14-2 (26,5 MB) masih tersedia; penerusnya OHF-Voice/piper1-gpl hanya merilis wheel Python (~34,8 MB, butuh Python) sehingga lebih besar. Berkas yang tak dipakai (model tashkeel Arab, `piper_phonemize`, pkgconfig) dibuang oleh `scripts/fetch_models.sh`: 52 MB → 41 MB.
 - Catatan kinerja: STT 4-17 s untuk ucapan 2-3 s diukur pada build debug (`cargo run`); build release belum diukur.
+
+## D15. Model di-bake ke image, tulis hanya ke /data (15 Des)
+- Menggantikan D6 atas permintaan user, agar penilai cukup `docker compose up` tanpa bind mount `./models` dan tanpa unduh saat startup.
+- Tahap build `models` menjalankan `scripts/fetch_models.sh --no-piper` (ukuran + SHA-256 diverifikasi); hasilnya `COPY --chown=10001:10001` ke `/app/models`. Binary Piper dari tahap `piper` (pin SHA-256) di `/opt/piper`.
+- Satu-satunya tulis saat startup: config voice hasil patch (`*.piper.json`). Dipindah ke `CACHE_DIR` (`/data/cache`); `/data` dibuat di Dockerfile dengan chown 10001 dan dipasang sebagai volume bernama `voxdata` di compose. File WAV sementara TTS memakai `/tmp` (tmpfs).
+- Uji: `docker run --read-only --tmpfs /tmp -v voxdata:/data` dengan user bawaan, tanpa mount host.
+- Konsekuensi: image lebih besar (model ~280 MB); batas PRD 500 MB tetap jadi acuan.

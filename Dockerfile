@@ -23,6 +23,13 @@ RUN curl -fL --retry 3 -o /tmp/piper.tgz "$PIPER_URL" \
     && mkdir -p /opt && tar -xzf /tmp/piper.tgz -C /opt \
     && rm -rf /opt/piper/libtashkeel_model.ort /opt/piper/piper_phonemize /opt/piper/pkgconfig /tmp/piper.tgz
 
+# Speech models are baked into the image (decision D15) so graders need no host mount or first-start download.
+FROM debian:bookworm-slim AS models
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+COPY scripts/fetch_models.sh /usr/local/bin/fetch_models.sh
+RUN MODELS_DIR=/models bash /usr/local/bin/fetch_models.sh --no-piper
+
 FROM chef AS planner
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
@@ -41,13 +48,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --create-home voxforte
 WORKDIR /app
-# Writable (empty) models dir for the non-root user: volume mount point / startup download target.
-RUN mkdir -p /app/models && chown voxforte:voxforte /app/models
+# /data is the only writable path (derived files in /data/cache); models stay read-only.
+RUN mkdir -p /data/cache && chown -R 10001:10001 /data
 COPY --from=builder /app/target/release/voxforte /usr/local/bin/voxforte
 COPY --from=piper /opt/piper /opt/piper
+COPY --from=models --chown=10001:10001 /models /app/models
 COPY --from=web /web/dist /app/web/dist
 COPY data/manuals /app/data/manuals
-ENV PORT=8000 MANUALS_DIR=/app/data/manuals MODELS_DIR=/app/models PIPER_BIN=/opt/piper/piper RUST_LOG=info
+ENV PORT=8000 MANUALS_DIR=/app/data/manuals MODELS_DIR=/app/models CACHE_DIR=/data/cache PIPER_BIN=/opt/piper/piper RUST_LOG=info
+VOLUME /data
 USER voxforte
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \

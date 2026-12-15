@@ -30,7 +30,8 @@ Re-index by hand: `voxforte ingest --dir data/manuals [--force]`.
 | `LLM_TIMEOUT_SECS` | `60` | hard limit for one model turn |
 | `STT_NO_SPEECH_MAX` | `0.6` | speech: above this no-speech probability the user is asked to repeat |
 | `STT_MIN_AVG_LOGPROB` | `-1.0` | speech: below this average token log-probability the user is asked to repeat |
-| `MODELS_DIR` | `models` | Whisper model, Piper voices and the Piper binary |
+| `MODELS_DIR` | `models` | Whisper model, Piper voices and the Piper binary (read-only at runtime; baked into the image at `/app/models`) |
+| `CACHE_DIR` | `<MODELS_DIR>/cache` | writable scratch for derived files (patched voice configs); `/data/cache` in the image |
 | `WHISPER_LANGUAGE` | `auto` | language of the speech-to-text; `auto` detects it |
 
 Keys are read from the environment only. They are never written to logs, images or the repository.
@@ -109,8 +110,10 @@ curl -s localhost:8000/api/speech -F audio=@question.wav -F session_id=demo-1
 
 ### Models: `scripts/fetch_models.sh`
 
-Models are not in the image (they live in `./models`, mounted as `/app/models`; the app also downloads missing
-files at start). The script downloads and **verifies size and SHA-256** of: `ggml-base.bin` (whisper.cpp,
+The image ships the models in `/app/models` (owned by uid 10001, read-only at runtime), so no host mount is needed.
+The only writable path is the `/data` volume (`voxdata` in `compose.yml`), where the engine puts derived files
+(`CACHE_DIR=/data/cache`). The container runs with `--read-only --tmpfs /tmp -v voxdata:/data`. For local
+development the app downloads missing models at start. The script downloads and **verifies size and SHA-256** of: `ggml-base.bin` (whisper.cpp,
 Hugging Face `ggerganov/whisper.cpp`), the two voices (`rhasspy/piper-voices`: `.onnx` + `.onnx.json`) and the
 Piper binary. `scripts/fetch_models.sh --check` only verifies.
 

@@ -14,6 +14,7 @@ fn engine() -> Option<voxforte::speech::SpeechEngine> {
     Some(
         models::load_engine(
             dir,
+            &std::env::temp_dir().join("voxforte-test-cache"),
             &std::env::var("T_LANG").unwrap_or("auto".into()),
             1,
             Default::default(),
@@ -107,4 +108,28 @@ async fn english_voice_speaks_english_and_whisper_hears_it() {
         }
         other => panic!("expected clear speech, got {other:?}"),
     }
+}
+
+/// The engine must not write into the (read-only in the image) models directory.
+#[test]
+fn engine_writes_derived_files_to_the_cache_dir_not_the_models_dir() {
+    let dir = std::path::Path::new("models");
+    if !models::missing_files(dir).is_empty() || !models::piper_bin(dir).exists() {
+        eprintln!("SKIP: models/ not populated");
+        return;
+    }
+    let cache = std::env::temp_dir().join(format!("voxforte-cache-{}", std::process::id()));
+    let before: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name())
+        .collect();
+    models::load_engine(dir, &cache, "auto", 1, Default::default()).expect("load engine");
+    let after: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name())
+        .collect();
+    assert_eq!(before.len(), after.len(), "models dir must stay unchanged");
+    assert!(cache.join("en_US-lessac-medium.piper.json").exists());
+    assert!(cache.join("id_ID-news_tts-medium.piper.json").exists());
+    std::fs::remove_dir_all(cache).ok();
 }

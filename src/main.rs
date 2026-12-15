@@ -156,6 +156,7 @@ async fn main() -> anyhow::Result<()> {
     {
         let slot = state.speech.clone();
         let dir = cfg.models_dir.clone();
+        let cache = cfg.cache_dir.clone();
         let gate = voxforte::speech::stt::SttGate {
             no_speech_max: cfg.stt_no_speech_max,
             min_avg_logprob: cfg.stt_min_avg_logprob,
@@ -167,7 +168,7 @@ async fn main() -> anyhow::Result<()> {
                 return;
             }
             match tokio::task::spawn_blocking(move || {
-                voxforte::speech::models::load_engine(&dir, &language, 2, gate)
+                voxforte::speech::models::load_engine(&dir, &cache, &language, 2, gate)
             })
             .await
             {

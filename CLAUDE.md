@@ -10,7 +10,7 @@ deadline **18 Des 2026**. Sumber kebenaran: `docs/prd.md` (PRD), `docs/plan.md` 
 - LLM: Claude API (Anthropic). Embedding: Voyage `voyage-3.5`
 - DB: PostgreSQL + pgvector (chunk, embedding, memori percakapan). Retrieval hybrid vektor + BM25, top-k 5
 - STT: `whisper-rs` (lokal, CPU), model `ggml-base.bin` (multibahasa) atau `ggml-small-q5_1.bin`. TTS: Piper (lokal, CPU, proses terpisah via `tokio::process`, D9), voice `en_US-lessac-medium.onnx` (balasan Inggris) dan `id_ID-news_tts-medium.onnx` (balasan Indonesia), unduh + verifikasi via `scripts/fetch_models.sh`. Tanpa GPU
-- Model **tidak** di-COPY ke image: ada di volume `./models:/app/models` atau diunduh `entrypoint.sh` saat startup bila belum ada
+- Model **di-bake** ke image (D15): tahap `models` menjalankan `scripts/fetch_models.sh`, lalu `COPY --chown=10001:10001` ke `/app/models` (read-only). Tanpa bind mount host; satu-satunya tulis = volume `/data` (`CACHE_DIR=/data/cache`)
 - Frontend: React + Vite + shadcn/ui, hasil build statis disajikan oleh axum (`web/dist`)
 - Image: multi-stage `rust:1-slim` → `debian:bookworm-slim`, cargo-chef, linux/amd64; `[profile.release]` strip=true, lto=true, codegen-units=1; `rm -rf /var/lib/apt/lists/*` di runtime, target image 150–200 MB (batas PRD 500 MB)
 - Repo Docker Hub: `forteglissant/voxforte` (tag `latest` + semver)

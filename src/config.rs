@@ -13,6 +13,8 @@ pub struct Config {
     pub chat_model: String,
     pub manuals_dir: PathBuf,
     pub models_dir: PathBuf,
+    /// Writable scratch for derived files (patched voice configs). Models themselves are read-only.
+    pub cache_dir: PathBuf,
     pub ingest_on_start: bool,
     /// Minimum cosine similarity of the best chunk (RAG_MIN_SCORE); below it the assistant abstains.
     pub min_similarity: f64,
@@ -70,6 +72,12 @@ impl Config {
             models_dir: var("MODELS_DIR")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| "models".into()),
+            cache_dir: var("CACHE_DIR").map(PathBuf::from).unwrap_or_else(|| {
+                var("MODELS_DIR")
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|| "models".into())
+                    .join("cache")
+            }),
             ingest_on_start: parse("INGEST_ON_START", true),
             min_similarity: parse_any(&["RAG_MIN_SCORE", "MIN_SIMILARITY"], 0.49),
             top_k: parse_any(&["RAG_TOP_K", "TOP_K"], 5),
@@ -134,6 +142,7 @@ mod tests {
             chat_model: String::new(),
             manuals_dir: PathBuf::new(),
             models_dir: PathBuf::new(),
+            cache_dir: PathBuf::new(),
             ingest_on_start: false,
             min_similarity: 0.49,
             top_k: 5,

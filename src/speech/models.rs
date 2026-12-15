@@ -1,4 +1,5 @@
-//! Model files live outside the image (decision D6): mounted at MODELS_DIR or downloaded on first start.
+//! Model files are baked into the image at MODELS_DIR (read-only at runtime; decision D15). If any are missing
+//! (local development) they are downloaded on start. Derived files are written to CACHE_DIR, never to MODELS_DIR.
 
 use super::{
     SpeechEngine,
@@ -122,18 +123,22 @@ pub async fn ensure_models(dir: &Path) -> anyhow::Result<()> {
 /// Load whisper and prepare piper. Blocking (loads a ~150 MB model).
 pub fn load_engine(
     dir: &Path,
+    cache_dir: &Path,
     language: &str,
     concurrency: usize,
     gate: SttGate,
 ) -> anyhow::Result<SpeechEngine> {
     let missing = missing_files(dir);
     anyhow::ensure!(missing.is_empty(), "missing model files: {missing:?}");
+    // The models directory is read-only in the image; derived files go to the cache dir.
+    std::fs::create_dir_all(cache_dir)
+        .with_context(|| format!("creating cache dir {}", cache_dir.display()))?;
     let bin = piper_bin(dir);
     let stt = WhisperStt::load(&dir.join(WHISPER_FILE), language)?;
     let mut voices = VOICES
         .iter()
         .map(|v| -> anyhow::Result<(Lang, Arc<PiperTts>)> {
-            let patched = dir.join(v.patched);
+            let patched = cache_dir.join(v.patched);
             let original = std::fs::read_to_string(dir.join(v.config))?;
             std::fs::write(&patched, patch_voice_config(&original)?)?;
             let tts = PiperTts {
