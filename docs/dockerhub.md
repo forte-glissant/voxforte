@@ -4,6 +4,8 @@ Chat, document Q&A (RAG) and speech assistant over ten lighting-fixture manuals,
 Rust (axum + rig), Claude for answers, Voyage embeddings, PostgreSQL + pgvector, Whisper speech-to-text and
 Piper text-to-speech on CPU. Speech models and the dataset are inside the image.
 
+Source: https://github.com/forte-glissant/voxforte
+
 ## Quick start
 
 You need Docker with Compose, an Anthropic API key and a Voyage API key.

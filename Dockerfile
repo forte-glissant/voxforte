@@ -11,7 +11,8 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json web/.npmrc ./
 RUN npm ci
 COPY web/ ./
-RUN npm run build
+# Source files may be owner-only (0600); the app serves them as a non-root user, so make the build world-readable.
+RUN npm run build && chmod -R a+rX dist
 
 # Speech models and the Piper binary are baked into the image (decision D15), so graders need no host mount or
 # first-start download. The script pins and verifies size + SHA-256 of every file.

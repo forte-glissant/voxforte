@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { TriangleAlert } from "lucide-react";
 import type { Answer } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { Markdown } from "@/components/Markdown";
 import { PipelineDetails } from "@/components/PipelineDetails";
 import { InlineSources } from "@/components/Sources";
 import { Button } from "@/components/ui/button";
@@ -23,8 +24,8 @@ function Bubble({ turn }: { turn: Turn }) {
     <li className={cn("anim-rise flex flex-col", user ? "items-end" : "items-start")}>
       <div
         className={cn(
-          "max-w-[min(100%,42rem)] rounded-xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words",
-          user ? "bg-action text-on-action" : "border border-border bg-surface text-foreground shadow-e1",
+          "max-w-[min(100%,42rem)] rounded-xl px-4 py-2.5 text-sm leading-relaxed break-words",
+          user ? "whitespace-pre-wrap bg-action text-on-action" : "border border-border bg-surface text-foreground shadow-e1",
           turn.error && "border-danger/30 bg-danger-subtle",
         )}
       >
@@ -42,7 +43,11 @@ function Bubble({ turn }: { turn: Turn }) {
           </div>
         ) : (
           <>
-            {turn.text || (turn.streaming ? <span className="text-muted">Thinking…</span> : null)}
+            {turn.text ? (
+              user ? turn.text : <Markdown text={turn.text} />
+            ) : turn.streaming ? (
+              <span className="text-muted">Thinking…</span>
+            ) : null}
             {turn.streaming && turn.text && <span aria-hidden className="ml-0.5 inline-block h-4 w-px translate-y-0.5 bg-foreground [animation:caret_1s_steps(1)_infinite] motion-reduce:hidden" />}
           </>
         )}

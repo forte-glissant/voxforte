@@ -25,7 +25,7 @@ export function Header({ mode, onMode, health, checked, onReset, canReset }: Pro
     <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-3 px-4">
         <a href="/" className="flex items-center gap-2 rounded-md" aria-label="VoxForte home">
-          <img src="/finns.png" alt="" width={28} height={28} className="size-7" />
+          <img src="/logo.svg" alt="" width={28} height={28} className="size-7" />
           <span className="hidden text-base font-semibold tracking-tight sm:inline">VoxForte</span>
         </a>
 
