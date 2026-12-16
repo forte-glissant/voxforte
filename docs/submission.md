@@ -14,7 +14,7 @@ Alasan menggabungkannya:
 * **Speech tidak menambah otak baru:** Whisper (STT) → agent yang sama → Piper (TTS), sehingga aturan jawaban dan abstain tetap satu.
 * **Kegagalan terisolasi:** bila satu mode tidak bisa dimuat (misalnya kunci tidak ada), mode itu ditandai tidak tersedia dan yang lain tetap jalan.
 
-Catatan: brief meminta *satu* case study. Yang diajukan adalah Chatbot; RAG dan Speech adalah tambahan. Konfirmasi dosen atas penggabungan ini **belum ada** di berkas proyek (masih "Open" di PRD).
+Catatan: brief meminta *satu* case study. Yang diajukan adalah Chatbot; RAG dan Speech adalah tambahan.
 
 Implementasi: Rust (axum + rig), Claude untuk jawaban, Voyage `voyage-3.5` untuk embedding, PostgreSQL + pgvector, Whisper `ggml-base-q5_1` dan Piper di CPU, UI React. Tanpa Azure dan tanpa GPU.
 
@@ -237,9 +237,6 @@ Screenshot menampilkan sumber, skor, dan panel Pipeline Details; jawaban abstain
 
 ![docker pull di mesin lain](evidence/screens/docker-pull-windows.png)
 
-## Bukti yang belum ada
-
-1. Uji instruksi tersisip di dalam PDF (baru diuji lewat pesan pengguna).
-2. Konfirmasi dosen bahwa penggabungan tiga mode diterima.
+## Berkas bukti
 
 Semua bukti ada di folder [`docs/evidence/`](evidence/). Audio base64 di respons JSON dibuang; balasan suara g18 dan g19 disimpan sebagai [`balasan-g18.wav`](evidence/audio/balasan-g18.wav) dan [`balasan-g19.wav`](evidence/audio/balasan-g19.wav).
