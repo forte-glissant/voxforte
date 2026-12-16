@@ -28,7 +28,7 @@ PIPER_URL="https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper
 
 # name | url | bytes | sha256   (model hashes match the LFS oid published by Hugging Face)
 FILES=(
-  "ggml-base.bin|$HF_WHISPER/ggml-base.bin|147951465|60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"
+  "ggml-base-q5_1.bin|$HF_WHISPER/ggml-base-q5_1.bin|59707625|422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"
   "en_US-lessac-medium.onnx|$HF_VOICES/en/en_US/lessac/medium/en_US-lessac-medium.onnx|63201294|5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f"
   "en_US-lessac-medium.onnx.json|$HF_VOICES/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json|4885|efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0"
   "id_ID-news_tts-medium.onnx|$HF_VOICES/id/id_ID/news_tts/medium/id_ID-news_tts-medium.onnx|63221984|8c57c071ceef15308b56d7a6860b096d4c85d18195ad62fb118bfa7e7e48163f"

@@ -135,7 +135,7 @@ streams over **Server-Sent Events**: `state`, `delta` (text pieces), then `done`
 ## Speech: `POST /api/speech`
 
 Speech runs the same Chat agent (with `search_manuals`) between speech-to-text and text-to-speech:
-WAV in, Whisper (`whisper-rs`, `ggml-base.bin`, multilingual, language auto-detected), agent, Piper, WAV out. CPU only.
+WAV in, Whisper (`whisper-rs`, `ggml-base-q5_1.bin`, multilingual, language auto-detected), agent, Piper, WAV out. CPU only.
 
 ```bash
 curl -s localhost:8000/api/speech -F audio=@question.wav -F session_id=demo-1
@@ -165,7 +165,7 @@ curl -s localhost:8000/api/speech -F audio=@question.wav -F session_id=demo-1
 The image ships the models in `/app/models` (owned by uid 10001, read-only at runtime), so no host mount is needed.
 The only writable path is the `/data` volume (`voxdata` in `compose.yml`), where the engine puts derived files
 (`CACHE_DIR=/data/cache`). The container runs with `--read-only --tmpfs /tmp -v voxdata:/data`. For local
-development the app downloads missing models at start. The script downloads and **verifies size and SHA-256** of: `ggml-base.bin` (whisper.cpp,
+development the app downloads missing models at start. The script downloads and **verifies size and SHA-256** of: `ggml-base-q5_1.bin` (whisper.cpp,
 Hugging Face `ggerganov/whisper.cpp`), the two voices (`rhasspy/piper-voices`: `.onnx` + `.onnx.json`) and the
 Piper binary. `scripts/fetch_models.sh --check` only verifies.
 

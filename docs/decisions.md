@@ -89,3 +89,7 @@ Keputusan yang sudah dikonfirmasi user (15 Des 2026). Bila bentrok dengan `prd.m
 - Satu-satunya tulis saat startup: config voice hasil patch (`*.piper.json`). Dipindah ke `CACHE_DIR` (`/data/cache`); `/data` dibuat di Dockerfile dengan chown 10001 dan dipasang sebagai volume bernama `voxdata` di compose. File WAV sementara TTS memakai `/tmp` (tmpfs).
 - Uji: `docker run --read-only --tmpfs /tmp -v voxdata:/data` dengan user bawaan, tanpa mount host.
 - Konsekuensi: image lebih besar (model ~280 MB); batas PRD 500 MB tetap jadi acuan.
+
+## D16. Model Whisper dikuantisasi (16 Des)
+- Atas permintaan user: `ggml-base-q5_1.bin` (59,7 MB) menggantikan `ggml-base.bin` (148 MB) agar image di bawah 500 MB.
+- Piper kini diambil `scripts/fetch_models.sh` di tahap `models` (`/app/models/piper`), tidak lagi tahap `piper` terpisah (merevisi D15).

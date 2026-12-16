@@ -11,7 +11,7 @@ use anyhow::Context;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-pub const WHISPER_FILE: &str = "ggml-base.bin";
+pub const WHISPER_FILE: &str = "ggml-base-q5_1.bin";
 
 /// A Piper voice: model + config, and the language of the replies it speaks.
 pub struct Voice {
@@ -44,7 +44,7 @@ pub const VOICES: [Voice; 2] = [
     },
 ];
 
-const WHISPER_URL: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
+const WHISPER_URL: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin";
 
 /// The Piper binary rejects phoneme-map keys longer than one codepoint (the diphthongs
 /// `aɪ aʊ ɔɪ eɪ oʊ` of this voice). Without them it falls back to the two single phonemes.
