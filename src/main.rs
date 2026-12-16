@@ -24,6 +24,11 @@ fn flag_value(args: &[String], flag: &str) -> Option<String> {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    // Container HEALTHCHECK: runs every 30 s, so it skips logging, config warnings and the database.
+    if std::env::args().nth(1).as_deref() == Some("healthcheck") {
+        return voxforte::healthcheck::check(Config::from_env().port).await;
+    }
+
     tracing_subscriber::fmt()
         .json()
         .with_env_filter(

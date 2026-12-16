@@ -4,7 +4,30 @@ Chat, document Q&A (RAG) and speech assistant over a library of technical device
 One Rust binary (axum + rig), PostgreSQL with pgvector, Claude for answers, Voyage for embeddings,
 whisper.cpp for speech-to-text and Piper for text-to-speech.
 
+## Dataset
+
+Ten Clay Paky lighting-fixture manuals (PDF) in `data/manuals` (about 45 MB; multilingual, English included):
+ALPHA SPOT HPE 575, ALPHA WASH 300, ALPHA WASH 1200, ALPHA BEAM 300, ALPHA BEAM 700, A.LEDA B-EYE K10/K20,
+A.LEDA WASH K5/K10/K20 (two editions), STAGE PROFILE PLUS SV/AE and SUPERSHARPY. Because manuals share much of
+their wording, every chunk starts with `[Product: <name> | ID: <id>]` before it is embedded.
+
+## Architecture
+
+```
+browser (React, served by axum)
+   |  /api/chat (SSE)    /api/rag    /api/speech
+   v
+axum ── rig agent (Claude) ── tool search_manuals ── hybrid retrieval ── PostgreSQL + pgvector
+   |                                                    (Voyage embeddings)
+   └── speech: Whisper (whisper-rs) -> same agent -> Piper
+```
+
+One container holds the binary, the web UI, the speech models and the dataset; PostgreSQL runs next to it.
+Migrations run when the app connects, and the dataset is indexed automatically when the index is empty.
+
 ## Run
+
+Needs Docker with Compose (linux/amd64) and two API keys (Anthropic, Voyage).
 
 ```bash
 cp .env.example .env            # fill in ANTHROPIC_API_KEY and VOYAGE_API_KEY
@@ -12,8 +35,33 @@ docker compose up -d            # app + pgvector database
 curl localhost:8000/health
 ```
 
-On first start the manuals in `data/manuals` are indexed automatically when the `chunks` table is empty.
-Re-index by hand: `voxforte ingest --dir data/manuals [--force]`.
+Open <http://localhost:8000>. The first start indexes the manuals (about 80 s); `/health` shows
+`index.ready: true` when RAG is usable. Re-index by hand:
+`docker compose exec app voxforte ingest [--force]`.
+
+To build the image yourself: `docker build --platform linux/amd64 -t forteglissant/voxforte:1.0.0 .`
+(`data/manuals` must hold the PDFs).
+
+**Port.** The app listens on 8000. To publish another host port, change the left number in `compose.yml`
+(`"9000:8000"`). `PORT` changes the port inside the container; change the right number to match.
+
+## Test
+
+* Health: `curl localhost:8000/health` (the image's `HEALTHCHECK` runs `voxforte healthcheck`).
+* Golden set: `scripts/run_tests.sh` sends the 20 rows of `tests/golden.jsonl` to a running app
+  (`BASE_URL`, default `http://127.0.0.1:8000`) and prints pass/fail per row; needs `curl` and `jq`.
+* Unit and integration tests: see Development.
+
+## Limitations
+
+* "Hybrid" search is vector similarity plus **PostgreSQL full-text ranking, not BM25** (see Retrieval).
+* The answer model can occasionally cite the less specific of two similar pages (for example the two
+  reset functions of a fixture).
+* Speech is CPU only and takes about 6 to 10 s per turn; product names can be misheard.
+* Only the manuals listed above are covered; the app abstains on anything else.
+* The API has no authentication, only a per-IP rate limit. Do not expose it to the internet as is.
+
+## Configuration
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -27,6 +75,10 @@ Re-index by hand: `voxforte ingest --dir data/manuals [--force]`.
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | `800` / `120` | characters per chunk / shared between neighbours |
 | `MAX_INPUT_CHARS` | `4000` | longest accepted question or message |
 | `HISTORY_MESSAGES` | `10` | most recent messages of a session sent to the model |
+| `PORT` | `8000` | port the app listens on |
+| `RATE_LIMIT_PER_MINUTE` | `10` | requests per IP per minute on the API |
+| `INGEST_ON_START` | `true` | index the manuals at start when the index is empty |
+| `MANUALS_DIR` | `data/manuals` | dataset folder |
 | `LLM_TIMEOUT_SECS` | `60` | hard limit for one model turn |
 | `STT_NO_SPEECH_MAX` | `0.6` | speech: above this no-speech probability the user is asked to repeat |
 | `STT_MIN_AVG_LOGPROB` | `-1.0` | speech: below this average token log-probability the user is asked to repeat |

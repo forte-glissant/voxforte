@@ -1,11 +1,10 @@
-.env
+.env*
 *.env
 .git
 .claude
 .claude-flow
 target
-node_modules
-web/node_modules
+**/node_modules
 models
 evidence
 docs

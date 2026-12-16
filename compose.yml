@@ -14,7 +14,7 @@ services:
       timeout: 3s
       retries: 10
   app:
-    image: forteglissant/voxforte:latest
+    image: forteglissant/voxforte:1.0.0
     depends_on:
       db:
         condition: service_healthy
