@@ -46,7 +46,7 @@ COPY --from=models --chown=10001:10001 /models /app/models
 COPY --from=web /web/dist /app/web/dist
 COPY migrations /app/migrations
 COPY data/manuals /app/data/manuals
-ENV PORT=8000 MANUALS_DIR=/app/data/manuals MODELS_DIR=/app/models CACHE_DIR=/data/cache PIPER_BIN=/app/models/piper/piper RUST_LOG=info
+ENV PORT=8000 MANUALS_DIR=/app/data/manuals MODELS_DIR=/app/models CACHE_DIR=/data/cache PIPER_BIN=/app/models/piper/piper
 VOLUME /data
 USER voxforte
 EXPOSE 8000
