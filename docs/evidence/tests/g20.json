@@ -1,0 +1,26 @@
+{
+ "id": "g20",
+ "mode": "speech",
+ "http_status": 200,
+ "latency_ms": 2752,
+ "response": {
+  "intermediate": {
+   "avg_logprob": -0.9142717123031616,
+   "citations": [],
+   "language": "nn",
+   "no_speech_prob": 0.826789915561676,
+   "tool_calls": [],
+   "transcript": "ご視聴ありがとうございました"
+  },
+  "message": "I couldn't understand that audio. Please repeat your question.",
+  "reason": "unclear",
+  "retry": true,
+  "status": "retry",
+  "timings_ms": {
+   "llm": 0,
+   "stt": 2750,
+   "tts": 0
+  },
+  "transcript": "ご視聴ありがとうございました"
+ }
+}

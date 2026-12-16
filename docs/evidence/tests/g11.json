@@ -1,0 +1,87 @@
+{
+ "id": "g11",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 968,
+ "response": {
+  "answer": "That's outside my scope. Try asking something else.",
+  "abstained": true,
+  "citations": [],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 2899,
+     "filename": "f5cb0c3a05fa87.pdf",
+     "page": 7,
+     "vector_score": 0.31713717230745764,
+     "text_score": 0.4000000059604645,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: STAGE PROFILE PLUS SV / AE | ID: STAGE-PROFILE-PLUS-SV-AE]\nI        INSTALLAZIONE E MESSA IN FUNZIONE                                       GB       INSTALLATION AND START-UP\n     F    INSTALLATION ET MISE EN FONCTION                             D     INSTALLATION UND INBETRIEBNAHME                                E    INSTALACION Y PUESTA EN FUNCION\n\n\n11\n\n\n\n\n                                                                                         STAGE SV\n                    STAGE SV"
+    },
+    {
+     "n": 2,
+     "chunk_id": 3038,
+     "filename": "f5cb0c3a05fa87.pdf",
+     "page": 19,
+     "vector_score": 0.5070273565601078,
+     "text_score": 0.20000000298023224,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: STAGE PROFILE PLUS SV / AE | ID: STAGE-PROFILE-PLUS-SV-AE]\nLa lampe s’allume quand on connecte un signal DMX (toujours             Die Lampe schaltet sich ein, wenn ein DMX Signal angeschlos-          La lámpara se enciende cuando se conecta una señal DMX\navec le retard fixe de 10 secondes). Elle s’éteint si ensuite le        sen wird (immer mit einer fixen Verspätung von 10 Sekunden).          (siempre con el retraso fijo de 10 segundos). Se apaga si, a con-\nsignal DMX reste absent pendant plus de 15 minutes.                     Sie schaltet sich im Nachhinein aus, wenn das DMX für mehr            tinuación, la señal DMX se ausenta durante más de 15 minutos.\n                                                                        als 15 Minuten abwesend bleibt."
+    },
+    {
+     "n": 3,
+     "chunk_id": 2937,
+     "filename": "f5cb0c3a05fa87.pdf",
+     "page": 9,
+     "vector_score": 0.50306132381058,
+     "text_score": 0.20000000298023224,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: STAGE PROFILE PLUS SV / AE | ID: STAGE-PROFILE-PLUS-SV-AE]\nLED\n                                                                                        Acceso se il segnale DMX è presente\n                                                  DMX                                   Is lit if the DMX signal is present\n                                                                                        Allumé si le signal DMX est présent\n                                                                Verde                   Leuchtet, wenn das Signal DMX vorhanden ist\n                                                                Green                   Encendido si la señal DMX está presente\n                                                                Vert                    Lampeggia se il segnale DMX è assente"
+    },
+    {
+     "n": 4,
+     "chunk_id": 1326,
+     "filename": "f5a063e16bc641.pdf",
+     "page": 16,
+     "vector_score": 0.39201537418273913,
+     "text_score": 0.4000000059604645,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: A.LEDA B-EYE K10 / K20 | ID: A-LEDA-B-EYE-K10-K20]\nCAUTION:\n• Light collimation system\n  This product contains internal light collimation system. Avoid intense light from any angle.\n  To avoid damage to the internal parts of the fixture when the fixture is not working, is recommended to turn the head down before turning the fixture off, so\n  that the front lenses of the fixture are invested as little as possible from the sun or any intense light.\n• Set channel 20 (Zoom) to 255-bit before turning off the projector to facilitate the packaging of the projector."
+    },
+    {
+     "n": 5,
+     "chunk_id": 762,
+     "filename": "f54caaaafd593c.pdf",
+     "page": 16,
+     "vector_score": 0.4414249360561402,
+     "text_score": 0.4000000059604645,
+     "rrf": 0.015873015873015872,
+     "content": "[Product: ALPHA WASH 300 | ID: ALPHA-WASH-300]\nUsed for selecting lamp lighting mode.\n1) Press ENTER – the current settings appear on the display\n(PwUp, Dly, No or Auto).\n2) Use the UP and DOWN keys to select one of the following\nsettings:\n\n\nWhen the projector is turned on the lamp lights with a fixed 10\nsecond delay.\n\n\nWhen the projector is turned on the lamp lights with a fixed 10\nsecond delay plus a variable delay proportionate to the projec-\ntor’s DMX address. The variable delay is 50ms for each chan-\nnel, consequently the delay between one projector lamp lighting\nand the next is about 0.8 second (i.e.: 50ms x 16chs. = 0.8sec).\n\n\nThe lamp remains off when the projector is turned on."
+    }
+   ],
+   "timings_ms": {
+    "embed": 216,
+    "retrieval": 60,
+    "llm": 685,
+    "total": 962
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.003344,
+     "output": 0.00017,
+     "total": 0.003514
+    },
+    "input_tokens": 1672,
+    "output_tokens": 17,
+    "reasoning_tokens": 0,
+    "total_tokens": 1689
+   }
+  }
+ }
+}

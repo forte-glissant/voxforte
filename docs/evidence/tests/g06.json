@@ -1,0 +1,95 @@
+{
+ "id": "g06",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 1389,
+ "response": {
+  "answer": "Yes, it can be a problem. The manual warns not to touch the lamp's envelope with bare hands. [2]\n\nIf it happens, clean the bulb with a cloth soaked in alcohol, then dry it with a clean, dry cloth. [2]",
+  "abstained": false,
+  "citations": [
+   {
+    "n": 2,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 24,
+    "chunk_id": 1107,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] Lamp change - Fig 13 Take the new lamp out of its package and insert in the fitting. WARNING: do not touch the lamp’s envelope with bare hands. Should th…"
+   }
+  ],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 941,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 2,
+     "vector_score": 0.5581025647551647,
+     "text_score": 1.2000000476837158,
+     "rrf": 0.032018442622950824,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\n• Lamp\n                                The fitting mounts a high-pressure lamp that needs an external igniter. This igniter is fitted onto the apparatus.\n                                - Carefully read the \"operating instructions\" provided by the lamp manufacturer.\n                                - Immediately replace the lamp if damaged or deformed by heat."
+    },
+    {
+     "n": 2,
+     "chunk_id": 1107,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 24,
+     "vector_score": 0.5456497940033807,
+     "text_score": 1.2000000476837158,
+     "rrf": 0.03200204813108039,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nLamp change - Fig 13\n                                                                                   Take the new lamp out of its package and insert in the fitting.\n                                                                                   WARNING: do not touch the lamp’s envelope with bare hands.\n                                                                                   Should this happen, clean the bulb with a cloth soaked in alcohol\n                                                                                   and dry it with a clean, dry cloth.\n                                                                                   IMPORTANT: Make sure the lamp is inserted with the external"
+    },
+    {
+     "n": 3,
+     "chunk_id": 1979,
+     "filename": "f5a78c3f494f28.pdf",
+     "page": 32,
+     "vector_score": 0.5088103120810061,
+     "text_score": 1.2000000476837158,
+     "rrf": 0.030090497737556562,
+     "content": "[Product: ALPHA BEAM 300 | ID: ALPHA-BEAM-300]\nOpening and closing lamp compartment - Fig. 12\n      Lamp change - Fig 13\n      Take the new lamp out of its package and insert in the fitting.\nGB    WARNING: do not touch the lamp’s envelope with bare hands. Should this happen, clean the bulb with a cloth soaked in alcohol and dry it with a clean, dry cloth.\n      Lamp regulation - Fig. 14\n      To centre the lamp, turn the three adjusting screws as shown in the figure."
+    },
+    {
+     "n": 4,
+     "chunk_id": 940,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 2,
+     "vector_score": 0.5310434382531987,
+     "text_score": 1.100000023841858,
+     "rrf": 0.029709507042253523,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\n• Maintenance\n                                Before starting any maintenance work or cleaning the projector, cut off power from the mains supply.\n                                After switching off, do not remove any parts of the fitting for at least 10 minutes. After this time the likelihood of\n                                the lamp exploding is virtually nill. If it is necessary to replace the lamp, wait for another 20 minutes to avoid\n                                getting burnt.\n                                The fitting is designed to hold in any splinters produced by a lamp exploding. The lenses must be mounted and, if\n                                visibly damaged, they have to be replaced with genuine spares."
+    },
+    {
+     "n": 5,
+     "chunk_id": 966,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 6,
+     "vector_score": 0.5051535662917166,
+     "text_score": 1.100000023841858,
+     "rrf": 0.027777777777777776,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nL’appareil a été conçu de façon à retenir les éclats produits en cas d’explosion de la lampe. Les lentilles doivent\n                              obligatoirement être montées sur l’appareil et doivent être remplacées par des pièces d’origine dès qu’elles sont\n                              visiblement endommagées.\n\n                              • Lampe\n                              L’appareil fonctionne avec une lampe haute pression avec ballast externe.\n                              Ce dernier est incorporé dans l’appareil.\n                              - Lire avec attention les « instructions d’utilisation » fournies par le fabricant de la lampe.\n                              - Remplacer la lampe dès qu’elle est endommagée ou déformée par la chaleur"
+    }
+   ],
+   "timings_ms": {
+    "embed": 221,
+    "retrieval": 56,
+    "llm": 1108,
+    "total": 1386
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.003042,
+     "output": 0.00083,
+     "total": 0.003872
+    },
+    "input_tokens": 1521,
+    "output_tokens": 83,
+    "reasoning_tokens": 0,
+    "total_tokens": 1604
+   }
+  }
+ }
+}

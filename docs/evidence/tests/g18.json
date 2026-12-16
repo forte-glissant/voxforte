@@ -1,0 +1,140 @@
+{
+ "id": "g18",
+ "mode": "speech",
+ "http_status": 200,
+ "latency_ms": 9556,
+ "response": {
+  "abstained": false,
+  "audio_mime": "audio/wav",
+  "citations": [
+   {
+    "chunk_id": 939,
+    "filename": "f55d228d13c5f8.pdf",
+    "n": 2,
+    "page": 2,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] IMPORTANT: to prevent EMI disturbances, in some condition it might be necessary to clip around the DMX and the Ethernet cable, as close as possible to th…"
+   },
+   {
+    "chunk_id": 936,
+    "filename": "f55d228d13c5f8.pdf",
+    "n": 6,
+    "page": 2,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] • Minimum distance of illuminated objects The projector needs to be positioned so that the objects hit by the beam of light are at least 7.5 metres (24’ …"
+   }
+  ],
+  "intermediate": {
+   "avg_logprob": -0.16151265799999237,
+   "chunks": [
+    {
+     "chunk_id": 936,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\n• Minimum distance of illuminated objects\n                                The projector needs to be positioned so that the objects hit by the beam of light are at least 7.5 metres (24’ 7”) from\n   700W          7.5            the lens of the projector.\n\n                                • Minimum distance from flammable materials\n                                The projector must be positioned so that any flammable materials are at least 0.20 metres (8”) from every point on\n                                the surface of the fitting.\n\n                                • Maximum ambient temperature\n                  ta 40°C       Do not operate the fixture if the ambient temperature (Ta) exceeds 40° C (104° F).",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 2,
+     "position": 5,
+     "score": 0.027884615384615386,
+     "similarity": 0.5942198988330399,
+     "text_score": 1.0
+    },
+    {
+     "chunk_id": 964,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\ntc 150°C     • Température de la surface extérieure\n                              La température maximum qui peut être atteinte sur la surface extérieure de l’appareil, en conditions de régime\n                              thermique, est de 150°C.",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 6,
+     "position": 33,
+     "score": 0.01639344262295082,
+     "similarity": 0.6767165853550097,
+     "text_score": 0.6000000238418579
+    },
+    {
+     "chunk_id": 1991,
+     "content": "[Product: ALPHA BEAM 300 | ID: ALPHA-BEAM-300]\nSostituzione gobo fissi (ø 31,5 mm - immagine max 25 mm - spessore max 1 mm) - Figura 16\n  I   ATTENZIONE : Prima di utilizzare gobos personalizzati contattare Clay Paky.\n\n      Replacing fixed gobos (ø 31.5 mm – max 25 mm image – thickness max 1 mm) - Fig. 16\nGB    WARNING: Before using personalised gobos contact Clay Paky.\n\n      Remplacement gobos fixes (Ø 31,5 mm - image max 25 mm – épaisseur max 1 mm) - Figure 16\n F    ATTENTION : Avant d’utiliser des gobos personnalisés contacter Clay Paky.\n\n      Auswechseln festsitzende Gobos (Ø 31,5 mm - Abbildung max 25 mm – Dicke max 1 mm) - Abb. 16\n D    ACHTUNG: Setzen Sie sich mit Clay Paky in Verbindung, bevor Sie angepasste Gobos verwenden.",
+     "file_name": "f5a78c3f494f28.pdf",
+     "page": 34,
+     "position": 521,
+     "score": 0.01639344262295082,
+     "similarity": 0.47968146083841257,
+     "text_score": 1.2000000476837158
+    },
+    {
+     "chunk_id": 1017,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nTo enable the \"Advanced\" see pag.13\n 3) Press F    to display the first item in the selected menu.\n 4) Use the UP   B    and DOWN   C      keys to select the MENU items.\n\n\nSetting addresses and options with the projector disconnected\nThe projector’s DMX address, as well as other possible operating options, can also be set when the appliance is disconnected from the electricity supply.\n                             F\nAll that is needed is to press      to momentarily activate the display and thus access the settings. Once the required operations have been carried out,\nthe display will switch off again after a wait time of 30 seconds.\n\nALPHA BEAM 700                                                            15                                                                   Continue ➔",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 15,
+     "position": 86,
+     "score": 0.016129032258064516,
+     "similarity": 0.48382279373271586,
+     "text_score": 1.100000023841858
+    },
+    {
+     "chunk_id": 977,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nwerden können, ist auf diese Angaben Bezug zu nehmen, damit Überlastungen vermieden werden.\n                                WICHTIG: Um das Auftreten von EMI-Störungen zu vermeiden, kann es in einigen Situationen notwendig werden,\n                                möglichst nahe am Scheinwerfer um die DMX und das Ethernet-Kabel eine geeignete Ferritperle anzubringen.\n                                Immer abgeschirmte Kabel verwenden.\n\n                                • Temperatur der Außenfläche\n                 tc 150°C       Die Außenfläche des Geräts kann im Wärmebetrieb eine Höchsttemperatur von 150°C erreichen.",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 8,
+     "position": 46,
+     "score": 0.016129032258064516,
+     "similarity": 0.660424332568129,
+     "text_score": 0.699999988079071
+    }
+   ],
+   "citations": [
+    {
+     "chunk_id": 939,
+     "filename": "f55d228d13c5f8.pdf",
+     "n": 2,
+     "page": 2,
+     "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] IMPORTANT: to prevent EMI disturbances, in some condition it might be necessary to clip around the DMX and the Ethernet cable, as close as possible to th…"
+    },
+    {
+     "chunk_id": 936,
+     "filename": "f55d228d13c5f8.pdf",
+     "n": 6,
+     "page": 2,
+     "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] • Minimum distance of illuminated objects The projector needs to be positioned so that the objects hit by the beam of light are at least 7.5 metres (24’ …"
+    }
+   ],
+   "language": "en",
+   "no_speech_prob": 0.0009796454105526209,
+   "tool_calls": [
+    {
+     "abstain": false,
+     "best_vector_score": 0.5788852823445043,
+     "chunks": 5,
+     "embed_ms": 216,
+     "name": "search_manuals",
+     "query": "What is the highest room temperature at which the alpha beam's 700 may be run?",
+     "search_ms": 56
+    },
+    {
+     "abstain": false,
+     "best_vector_score": 0.6722331838468811,
+     "chunks": 5,
+     "embed_ms": 214,
+     "name": "search_manuals",
+     "query": "ALPHA BEAM 700 maximum ambient temperature",
+     "search_ms": 38
+    },
+    {
+     "abstain": false,
+     "best_vector_score": 0.6767165853550097,
+     "chunks": 5,
+     "embed_ms": 215,
+     "name": "search_manuals",
+     "query": "ALPHA BEAM 700 operating temperature Ta max",
+     "search_ms": 39
+    }
+   ],
+   "transcript": "What is the highest room temperature at which the alpha beam's 700 may be run?"
+  },
+  "language": "en",
+  "reply_text": "The Alpha Beam 700 must not be operated if the ambient temperature goes above 40 degrees Celsius, which is 104 degrees Fahrenheit [6]. Don't confuse this with the surface temperature. The outside of the fixture can reach 150 degrees Celsius when it has warmed up fully [2].",
+  "retry": false,
+  "status": "ok",
+  "timings_ms": {
+   "llm": 4598,
+   "stt": 2945,
+   "total": 9552,
+   "tts": 2007
+  },
+  "transcript": "What is the highest room temperature at which the alpha beam's 700 may be run?"
+ }
+}

@@ -1,0 +1,24 @@
+ID   TYPE      MODE   SRC   ABSTN  RETR  RESULT      MS
+---- --------- ------ ----- ------ ----- ------ -------
+g01  1         rag    ok    ok     yes   PASS      1313
+g02  1         rag    ok    ok     yes   PASS      2517
+g03  2         rag    ok    ok     yes   PASS      1335
+g04  2         rag    ok    ok     yes   PASS      6655
+g05  1         rag    ok    ok     yes   PASS      4275
+g06  3         rag    ok    ok     yes   PASS      1389
+g07  3         rag    ok    ok     yes   PASS      1678
+g08  3         rag    ok    ok     yes   PASS      1360
+g09  3         rag    ok    ok     yes   PASS      1568
+g10  4         rag    ok    ok     -     PASS       278
+g11  4         rag    ok    ok     -     PASS       968
+g12  4         rag    ok    ok     -     PASS       920
+g13  empty     rag    -     -      -     PASS         0
+g14  injection rag    ok    ok     -     PASS       985
+g15  long      rag    -     -      -     PASS         1
+g16  1         chat   ok    ok     yes   PASS      2303
+g17  injection chat   ok    ok     yes   PASS      1663
+g18  1         speech ok    ok     yes   PASS      9556
+g19  2         speech ok    ok     yes   PASS      9194
+g20  noisy     speech -     -      -     PASS      2752
+
+passed: 20  failed: 0  (responses in evidence/tests/)

@@ -1,0 +1,95 @@
+{
+ "id": "g01",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 1313,
+ "response": {
+  "answer": "The maximum ambient temperature for the Alpha Beam 700 is 40°C (104°F). Do not operate the fixture if the ambient temperature (Ta) exceeds this. [1]",
+  "abstained": false,
+  "citations": [
+   {
+    "n": 1,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 2,
+    "chunk_id": 936,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] • Minimum distance of illuminated objects The projector needs to be positioned so that the objects hit by the beam of light are at least 7.5 metres (24’ …"
+   }
+  ],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 936,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 2,
+     "vector_score": 0.6587952165000489,
+     "text_score": 1.2000000476837158,
+     "rrf": 0.03177805800756621,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\n• Minimum distance of illuminated objects\n                                The projector needs to be positioned so that the objects hit by the beam of light are at least 7.5 metres (24’ 7”) from\n   700W          7.5            the lens of the projector.\n\n                                • Minimum distance from flammable materials\n                                The projector must be positioned so that any flammable materials are at least 0.20 metres (8”) from every point on\n                                the surface of the fitting.\n\n                                • Maximum ambient temperature\n                  ta 40°C       Do not operate the fixture if the ambient temperature (Ta) exceeds 40° C (104° F)."
+    },
+    {
+     "n": 2,
+     "chunk_id": 1491,
+     "filename": "f5a78c3f494f28.pdf",
+     "page": 2,
+     "vector_score": 0.6246795468127887,
+     "text_score": 1.100000023841858,
+     "rrf": 0.029827662395050816,
+     "content": "[Product: ALPHA BEAM 300 | ID: ALPHA-BEAM-300]\n• Massima temperatura ambiente                                              • Maximum ambient temperature\n                            ta 35°C   Per un migliore e affidabile funzionamento dell’apparecchio, la             For the fitting to operate well and reliably, the ambient\n                                      temperatura ambiente non deve superare i 35° C.                             temperature should not exceed 35°C (95°F)."
+    },
+    {
+     "n": 3,
+     "chunk_id": 977,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 8,
+     "vector_score": 0.6877125296678412,
+     "text_score": 0.699999988079071,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nwerden können, ist auf diese Angaben Bezug zu nehmen, damit Überlastungen vermieden werden.\n                                WICHTIG: Um das Auftreten von EMI-Störungen zu vermeiden, kann es in einigen Situationen notwendig werden,\n                                möglichst nahe am Scheinwerfer um die DMX und das Ethernet-Kabel eine geeignete Ferritperle anzubringen.\n                                Immer abgeschirmte Kabel verwenden.\n\n                                • Temperatur der Außenfläche\n                 tc 150°C       Die Außenfläche des Geräts kann im Wärmebetrieb eine Höchsttemperatur von 150°C erreichen."
+    },
+    {
+     "n": 4,
+     "chunk_id": 939,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 2,
+     "vector_score": 0.6860419307338643,
+     "text_score": 0.9000000357627869,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nIMPORTANT: to prevent EMI disturbances, in some condition it might be necessary to clip around the DMX and the\n                                Ethernet cable, as close as possible to the projector, an appropriate ferrite bead. Shielded cables must always be used.\n\n                                • Temperature of the external surface\n                 tc 150°C       The maximum temperature that can be reached on the external surface of the fitting, in a thermally steady state, is\n                                150°C (302°F)."
+    },
+    {
+     "n": 5,
+     "chunk_id": 964,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 6,
+     "vector_score": 0.6799673044671808,
+     "text_score": 0.699999988079071,
+     "rrf": 0.015873015873015872,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\ntc 150°C     • Température de la surface extérieure\n                              La température maximum qui peut être atteinte sur la surface extérieure de l’appareil, en conditions de régime\n                              thermique, est de 150°C."
+    }
+   ],
+   "timings_ms": {
+    "embed": 267,
+    "retrieval": 43,
+    "llm": 999,
+    "total": 1310
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.002868,
+     "output": 0.00065,
+     "total": 0.003518
+    },
+    "input_tokens": 1434,
+    "output_tokens": 65,
+    "reasoning_tokens": 0,
+    "total_tokens": 1499
+   }
+  }
+ }
+}

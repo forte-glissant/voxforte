@@ -1,0 +1,69 @@
+$ date -u
+Wed Dec 16 07:47:27 AM UTC 2026
+$ docker rmi forteglissant/voxforte:1.0.0 forteglissant/voxforte:latest
+Untagged: forteglissant/voxforte:1.0.0
+Untagged: forteglissant/voxforte:latest
+Deleted: sha256:26e97bd4e44a425d396bfd5b55ea4d4bc45a0e881c30bf1f07b5a08ea76304f0
+$ docker pull forteglissant/voxforte:1.0.0
+1.0.0: Pulling from forteglissant/voxforte
+3b7ef327039b: Pulling fs layer
+6d36f2179620: Pulling fs layer
+080ef33d5a2d: Pulling fs layer
+4204be481b9c: Pulling fs layer
+b1dd3d113aab: Pulling fs layer
+7ae846eba415: Pulling fs layer
+426334488583: Pulling fs layer
+e4f6a1b180b0: Pulling fs layer
+99575333195c: Pulling fs layer
+cd539bf9c789: Pulling fs layer
+4204be481b9c: Already exists
+080ef33d5a2d: Already exists
+b1dd3d113aab: Already exists
+7ae846eba415: Already exists
+99575333195c: Already exists
+cd539bf9c789: Already exists
+3b7ef327039b: Already exists
+6d36f2179620: Already exists
+426334488583: Already exists
+e4f6a1b180b0: Already exists
+44136fa355b3: Already exists
+7ae846eba415: Pull complete
+ee2ce5030e7a: Download complete
+cd539bf9c789: Pull complete
+6d36f2179620: Pull complete
+426334488583: Pull complete
+99575333195c: Pull complete
+4204be481b9c: Pull complete
+e4f6a1b180b0: Pull complete
+080ef33d5a2d: Pull complete
+3b7ef327039b: Pull complete
+Digest: sha256:26e97bd4e44a425d396bfd5b55ea4d4bc45a0e881c30bf1f07b5a08ea76304f0
+Status: Downloaded newer image for forteglissant/voxforte:1.0.0
+docker.io/forteglissant/voxforte:1.0.0
+$ docker compose up -d
+ Network cleanroom_default Creating 
+ Volume cleanroom_voxdata Creating 
+ Volume cleanroom_pgdata Creating 
+ Volume cleanroom_voxdata Created 
+ Volume cleanroom_pgdata Created 
+ Network cleanroom_default Created 
+ Container cleanroom-db-1 Creating 
+ Container cleanroom-db-1 Created 
+ Container cleanroom-app-1 Creating 
+ Container cleanroom-app-1 Created 
+ Container cleanroom-db-1 Starting 
+ Container cleanroom-db-1 Started 
+ Container cleanroom-db-1 Waiting 
+ Container cleanroom-db-1 Healthy 
+ Container cleanroom-app-1 Starting 
+ Container cleanroom-app-1 Started 
+$ GET /health
+{"database": true, "index": {"chunks": 3651, "documents": 10, "ready": true}, "missing_env": [], "modes": {"chat": true, "rag": true, "speech": true}, "status": "ok"}
+$ POST /api/rag {"question": "What is the maximum ambient temperature for the Alpha Beam 700?"}
+answer: The maximum ambient temperature for the Alpha Beam 700 is 40°C (104°F). Do not operate the fixture if the ambient temperature (Ta) exceeds this value. [1]
+citations: [('f55d228d13c5f8.pdf', 2)]
+$ docker compose ps
+NAME              IMAGE                          COMMAND                  SERVICE   CREATED              STATUS                        PORTS
+cleanroom-app-1   forteglissant/voxforte:1.0.0   "voxforte"               app       About a minute ago   Up About a minute (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+cleanroom-db-1    pgvector/pgvector:pg17         "docker-entrypoint.s…"   db        About a minute ago   Up About a minute (healthy)   5432/tcp
+Catatan: layer berstatus 'Already exists' masih tersimpan di build cache mesin build; ini bukan unduhan dari mesin kosong.

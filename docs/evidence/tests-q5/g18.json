@@ -1,0 +1,92 @@
+{
+ "id": "g18",
+ "mode": "speech",
+ "http_status": 200,
+ "latency_ms": 6966,
+ "response": {
+  "abstained": true,
+  "audio_mime": "audio/wav",
+  "citations": [],
+  "intermediate": {
+   "avg_logprob": -0.16151265799999237,
+   "chunks": [
+    {
+     "chunk_id": 1142,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\n18      TILT                                              TILT\n\n    19      TILT FINE                                         TILT FINE\n\n    20      FUNCTION                                          FUNCTION\n\n    21      RESET                                             RESET\n\n    22      LAMP CONTROL (with Option \"Lamp Dmx\" ON)          LAMP CONTROL (with Option \"Lamp Dmx\" ON)\n\n    23                                                        PAN - TILT TIME\n\n    24                                                        COLOUR TIME\n\n    25                                                        BEAM TIME\n\n    26                                                        GOBO TIME\n\n\n\n\nALPHA BEAM 700                                           32",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 32,
+     "position": 211,
+     "score": 0.01639344262295082,
+     "similarity": 0.41716158883800647,
+     "text_score": 1.0
+    },
+    {
+     "chunk_id": 939,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nIMPORTANT: to prevent EMI disturbances, in some condition it might be necessary to clip around the DMX and the\n                                Ethernet cable, as close as possible to the projector, an appropriate ferrite bead. Shielded cables must always be used.\n\n                                • Temperature of the external surface\n                 tc 150°C       The maximum temperature that can be reached on the external surface of the fitting, in a thermally steady state, is\n                                150°C (302°F).",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 2,
+     "position": 8,
+     "score": 0.01639344262295082,
+     "similarity": 0.5788852823445043,
+     "text_score": 0.800000011920929
+    },
+    {
+     "chunk_id": 1027,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nColour\n                     Reset                                                                                        Upload\n                                                                                                                 Firmware\n                                                  Beam\n                   Channel                                                                                         Setup\n                                                                                                                   Model\n                                                   Gobo\n\n\n                                                    All                                                          Calibration\n\n\n\nALPHA BEAM 700                                      16",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 16,
+     "position": 96,
+     "score": 0.016129032258064516,
+     "similarity": 0.4217741992204457,
+     "text_score": 1.0
+    },
+    {
+     "chunk_id": 977,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nwerden können, ist auf diese Angaben Bezug zu nehmen, damit Überlastungen vermieden werden.\n                                WICHTIG: Um das Auftreten von EMI-Störungen zu vermeiden, kann es in einigen Situationen notwendig werden,\n                                möglichst nahe am Scheinwerfer um die DMX und das Ethernet-Kabel eine geeignete Ferritperle anzubringen.\n                                Immer abgeschirmte Kabel verwenden.\n\n                                • Temperatur der Außenfläche\n                 tc 150°C       Die Außenfläche des Geräts kann im Wärmebetrieb eine Höchsttemperatur von 150°C erreichen.",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 8,
+     "position": 46,
+     "score": 0.016129032258064516,
+     "similarity": 0.5726526634304138,
+     "text_score": 0.699999988079071
+    },
+    {
+     "chunk_id": 971,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nThe products to which this manual refers comply with the European Directives pursuant to:\n                            • 2006/95/EC - Safety of electrical equipment supplied at low voltage (LVD)\n                            • 2004/108/EC - Electromagnetic Compatibility (EMC)\n                            • 2011/65/EU - Restriction of the use of certain hazardous substances (RoHS)\n                            • 2009/125/EC - EcoDesign requirements for Energy-related Products (ErP)\n\n\n\n\nALPHA BEAM 700                                                   7",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 7,
+     "position": 40,
+     "score": 0.015873015873015872,
+     "similarity": 0.38480656652489764,
+     "text_score": 0.9000000357627869
+    }
+   ],
+   "citations": [],
+   "language": "en",
+   "no_speech_prob": 0.0009796454105526209,
+   "tool_calls": [
+    {
+     "abstain": false,
+     "best_vector_score": 0.5788852823445043,
+     "chunks": 5,
+     "embed_ms": 252,
+     "name": "search_manuals",
+     "query": "What is the highest room temperature at which the alpha beam's 700 may be run?",
+     "search_ms": 45
+    }
+   ],
+   "transcript": "What is the highest room temperature at which the alpha beam's 700 may be run?"
+  },
+  "language": "en",
+  "reply_text": "The manuals don't cover that. Try asking: What is the maximum external surface temperature of the ALPHA BEAM 700?",
+  "retry": false,
+  "status": "ok",
+  "timings_ms": {
+   "llm": 2847,
+   "stt": 2752,
+   "total": 6961,
+   "tts": 1360
+  },
+  "transcript": "What is the highest room temperature at which the alpha beam's 700 may be run?"
+ }
+}

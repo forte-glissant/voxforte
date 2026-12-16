@@ -1,0 +1,10 @@
+{
+ "id": "g15",
+ "mode": "rag",
+ "http_status": 413,
+ "latency_ms": 1,
+ "response": {
+  "error": "too_long",
+  "message": "That message is too long. Please keep it under 4000 characters."
+ }
+}

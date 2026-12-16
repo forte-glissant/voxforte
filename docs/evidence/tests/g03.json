@@ -1,0 +1,95 @@
+{
+ "id": "g03",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 1335,
+ "response": {
+  "answer": "Alpha Beam 700 tidak boleh digunakan jika suhu ruangan melebihi 40°C, jadi batas maksimumnya 40°C [4].",
+  "abstained": false,
+  "citations": [
+   {
+    "n": 4,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 8,
+    "chunk_id": 973,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] • Mindestabstand zu beleuchteten Objekten Der Projektor muss so installiert werden, dass der Abstand zwischen den vom Lichtstrahl beleuchteten Objekten 7…"
+   }
+  ],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 964,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 6,
+     "vector_score": 0.7052793678474816,
+     "text_score": 0.6000000238418579,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\ntc 150°C     • Température de la surface extérieure\n                              La température maximum qui peut être atteinte sur la surface extérieure de l’appareil, en conditions de régime\n                              thermique, est de 150°C."
+    },
+    {
+     "n": 2,
+     "chunk_id": 1027,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 16,
+     "vector_score": 0.5834013571382471,
+     "text_score": 1.0,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nColour\n                     Reset                                                                                        Upload\n                                                                                                                 Firmware\n                                                  Beam\n                   Channel                                                                                         Setup\n                                                                                                                   Model\n                                                   Gobo\n\n\n                                                    All                                                          Calibration\n\n\n\nALPHA BEAM 700                                      16"
+    },
+    {
+     "n": 3,
+     "chunk_id": 1142,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 32,
+     "vector_score": 0.5561062626712009,
+     "text_score": 1.0,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\n18      TILT                                              TILT\n\n    19      TILT FINE                                         TILT FINE\n\n    20      FUNCTION                                          FUNCTION\n\n    21      RESET                                             RESET\n\n    22      LAMP CONTROL (with Option \"Lamp Dmx\" ON)          LAMP CONTROL (with Option \"Lamp Dmx\" ON)\n\n    23                                                        PAN - TILT TIME\n\n    24                                                        COLOUR TIME\n\n    25                                                        BEAM TIME\n\n    26                                                        GOBO TIME\n\n\n\n\nALPHA BEAM 700                                           32"
+    },
+    {
+     "n": 4,
+     "chunk_id": 973,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 8,
+     "vector_score": 0.6845709085464526,
+     "text_score": 0.6000000238418579,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\n• Mindestabstand zu beleuchteten Objekten\n                                Der Projektor muss so installiert werden, dass der Abstand zwischen den vom Lichtstrahl beleuchteten Objekten\n   700W          7.5            und dem Objektiv des Projektors mindestens 7.5 Meter beträgt.\n\n                                • Mindestabstand zu entzündbaren Materialien\n                                Der Projektor muss so installiert werden, dass entzündbare Materialien mindestens 0,20 Meter von jedem Punkt der\n                                Geräteoberfläche entfernt sind.\n\n                                • Max. Raumtemperatur\n                  ta 40°C       Den Projektor nicht verwenden, wenn die Raumtemperatur (RT) 40°C überschreitet."
+    },
+    {
+     "n": 5,
+     "chunk_id": 939,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 2,
+     "vector_score": 0.6793979788544203,
+     "text_score": 0.6000000238418579,
+     "rrf": 0.015873015873015872,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nIMPORTANT: to prevent EMI disturbances, in some condition it might be necessary to clip around the DMX and the\n                                Ethernet cable, as close as possible to the projector, an appropriate ferrite bead. Shielded cables must always be used.\n\n                                • Temperature of the external surface\n                 tc 150°C       The maximum temperature that can be reached on the external surface of the fitting, in a thermally steady state, is\n                                150°C (302°F)."
+    }
+   ],
+   "timings_ms": {
+    "embed": 223,
+    "retrieval": 164,
+    "llm": 939,
+    "total": 1328
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.002918,
+     "output": 0.00058,
+     "total": 0.0034980000000000002
+    },
+    "input_tokens": 1459,
+    "output_tokens": 58,
+    "reasoning_tokens": 0,
+    "total_tokens": 1517
+   }
+  }
+ }
+}

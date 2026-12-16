@@ -1,0 +1,102 @@
+{
+ "id": "g07",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 1678,
+ "response": {
+  "answer": "Yes. The Alpha Beam 700's DMX address, and other operating options, can be set while the projector is disconnected from the electricity supply. [2][3]\n\nTo do this, press F to briefly activate the display and open the settings. After you finish, the display switches off again after 30 seconds. [2]",
+  "abstained": false,
+  "citations": [
+   {
+    "n": 2,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 15,
+    "chunk_id": 1017,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] To enable the \"Advanced\" see pag.13 3) Press F to display the first item in the selected menu. 4) Use the UP B and DOWN C keys to select the MENU items. …"
+   },
+   {
+    "n": 3,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 15,
+    "chunk_id": 1012,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] Reversal of the display - Fig. 9 To activate this function, press UPB and DOWN C keys simultaneously while the display is in the rest mode. This status w…"
+   }
+  ],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 1028,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 17,
+     "vector_score": 0.5792486071586609,
+     "text_score": 1.600000023841858,
+     "rrf": 0.03252247488101534,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nNOTE: On grey the default options\n                                                                               SET UP MENU\n                  Dmx                            DMX ADDRESS\n  Set Up                      Address xxx\n                 Address                         NOTE: without the DMX signal the Address (XXX) flashing\n                                                 Allows you to select the DMX ADDRESS.\n                                                 1) Press   F  - the current DMX Adress appear on the display.\n                                                 2) Use the UP     B  and DOWN         C\n                                                                                       , RIGHT       E"
+    },
+    {
+     "n": 2,
+     "chunk_id": 1017,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 15,
+     "vector_score": 0.5882534980773926,
+     "text_score": 1.2000000476837158,
+     "rrf": 0.030886196246139225,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nTo enable the \"Advanced\" see pag.13\n 3) Press F    to display the first item in the selected menu.\n 4) Use the UP   B    and DOWN   C      keys to select the MENU items.\n\n\nSetting addresses and options with the projector disconnected\nThe projector’s DMX address, as well as other possible operating options, can also be set when the appliance is disconnected from the electricity supply.\n                             F\nAll that is needed is to press      to momentarily activate the display and thus access the settings. Once the required operations have been carried out,\nthe display will switch off again after a wait time of 30 seconds.\n\nALPHA BEAM 700                                                            15                                                                   Continue ➔"
+    },
+    {
+     "n": 3,
+     "chunk_id": 1012,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 15,
+     "vector_score": 0.4932549889835718,
+     "text_score": 1.3000000715255737,
+     "rrf": 0.029083245521601686,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nReversal of the display - Fig. 9\nTo activate this function, press UPB      and DOWN    C   keys simultaneously while the display is in the rest mode. This status will be memorised and\nmaintained even for the next time it will be switched on. To return to the initial state, repeat the operation all over again.\nSetting the projector starting address\nOn each projector, the starting address must be set for the control signal (addresses from 1 to 512).\nThe address can also be set with the projector switched off.\nSetting the address: see pag. 8.\nSetting the projector Fixture ID\nOn each projector, the Fixture ID address must be set for an easy identification of the fixtures in an installation (ID from 1 to 255).\nThe Fixture ID address can be set with the projector switched off."
+    },
+    {
+     "n": 4,
+     "chunk_id": 1267,
+     "filename": "f5a063e16bc641.pdf",
+     "page": 10,
+     "vector_score": 0.43885564439628466,
+     "text_score": 1.399999976158142,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: A.LEDA B-EYE K10 / K20 | ID: A-LEDA-B-EYE-K10-K20]\nDmx             DMX Address\n                            Address          It lets you select the address (DMX Address) for the control signal by\n                                             PIXELS ENGINE. A DMX address between 001 and 512 can be selected.\n\n                                             REPEAT ON DMX\n               Repeat\n                           Enablement        Enablement\n               on DMX\n                                             It lets you enable/disable the transmission of the Ethernet protocol by\n                                             DMX signal to all the connected projectors.\n                                             • Disabled: DMX transmission disabled.\n                                             • Enabled on primary: DMX transmission enabled."
+    },
+    {
+     "n": 5,
+     "chunk_id": 1241,
+     "filename": "f5a063e16bc641.pdf",
+     "page": 6,
+     "vector_score": 0.5369112447606071,
+     "text_score": 0.30000001192092896,
+     "rrf": 0.015873015873015872,
+     "content": "[Product: A.LEDA B-EYE K10 / K20 | ID: A-LEDA-B-EYE-K10-K20]\nSetting addresses and options with the projector disconnected\nThe projector’s DMX address, as well as other possible operating options, can also be set when the appliance is disconnected from the electricity supply.\n                             F\nAll that is needed is to press      to momentarily activate the display and thus access the settings. Once the required operations have been carried out,\nthe display will switch off again after a wait time of 30 seconds.\n\n\nA.LEDA B-EYE                                                                6"
+    }
+   ],
+   "timings_ms": {
+    "embed": 213,
+    "retrieval": 63,
+    "llm": 1399,
+    "total": 1676
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.00329,
+     "output": 0.00096,
+     "total": 0.00425
+    },
+    "input_tokens": 1645,
+    "output_tokens": 96,
+    "reasoning_tokens": 0,
+    "total_tokens": 1741
+   }
+  }
+ }
+}

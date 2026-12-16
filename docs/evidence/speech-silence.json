@@ -1,0 +1,20 @@
+{
+ "intermediate": {
+  "avg_logprob": null,
+  "citations": [],
+  "language": null,
+  "no_speech_prob": null,
+  "tool_calls": [],
+  "transcript": ""
+ },
+ "message": "I couldn't hear anything. Please check your microphone and try again.",
+ "reason": "silent",
+ "retry": true,
+ "status": "retry",
+ "timings_ms": {
+  "llm": 0,
+  "stt": 1,
+  "tts": 0
+ },
+ "transcript": ""
+}

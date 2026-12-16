@@ -1,0 +1,95 @@
+{
+ "id": "g08",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 1360,
+ "response": {
+  "answer": "The B-Eye K10 returns to rest status after about 30 seconds without any key press in menu setting status [1]. Any value that was modified but not yet confirmed with the F key is cancelled when this happens [1].",
+  "abstained": false,
+  "citations": [
+   {
+    "n": 1,
+    "filename": "f5a063e16bc641.pdf",
+    "page": 5,
+    "chunk_id": 1233,
+    "snippet": "[Product: A.LEDA B-EYE K10 / K20 | ID: A-LEDA-B-EYE-K10-K20] On conclusion of resetting in case of absence of the dmx signal, Pan and Tilt move to the “Home” position (Pan 128 bit - Tilt 128 bit). The…"
+   }
+  ],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 1233,
+     "filename": "f5a063e16bc641.pdf",
+     "page": 5,
+     "vector_score": 0.5479293735069419,
+     "text_score": 1.100000023841858,
+     "rrf": 0.03047794966520434,
+     "content": "[Product: A.LEDA B-EYE K10 / K20 | ID: A-LEDA-B-EYE-K10-K20]\nOn conclusion of resetting in case of absence of the dmx signal, Pan and Tilt move to the “Home” position (Pan 128 bit - Tilt 128 bit). The control panel\n(Fig. 7) has a display and buttons for the complete programming and management of the projector menu. The display can be in one of two conditions:\nrest status and setting status. When it is in the rest status, the display shows the projector’s DMX address and the Fixture ID address (if set).\nDuring menu setting status, after a wait time (about 30 seconds) without any key having been pressed, the display automatically returns to rest status.\nIt should be noted than when this condition occurs, any possible value that has been modified but not yet confirmed with the         F"
+    },
+    {
+     "n": 2,
+     "chunk_id": 1240,
+     "filename": "f5a063e16bc641.pdf",
+     "page": 6,
+     "vector_score": 0.4627245068550143,
+     "text_score": 2.1000001430511475,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: A.LEDA B-EYE K10 / K20 | ID: A-LEDA-B-EYE-K10-K20]\nUSING THE MENU:\n 1) Press F     once – “Main Menu” appears on the display.\n 2) Use the UP  B     and DOWN   C      keys to select the menu to be used:\n    • Setup (Setup Menu): To set the setting options.\n    • Option (Option Menu): To set the operating options\n    • Informations (Informations Menu): To read the counters, software version and other information.\n    • Manual Control (Manual control Menu): To trigger the test and manual control functions.\n    • Test (Test Menu): To check the proper functionning of effects\n    • Advanced (Advanced Menu): Access to the \"Advanced menu\" is recommended for a trained technical personnel.\n 3) Press F    to display the first item in the selected menu.\n 4) Use the UP  B     and DOWN   C      keys to select the MENU items."
+    },
+    {
+     "n": 3,
+     "chunk_id": 3349,
+     "filename": "f5d96220c65ba4.pdf",
+     "page": 6,
+     "vector_score": 0.3925552251173505,
+     "text_score": 1.8000000715255737,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: A.LEDA WASH K5 / K10 / K20 | ID: A-LEDA-WASH-K5-K10-K20-F5D9]\nUSING THE MENU:\n 1) Press F     once – “Main Menu” appears on the display.\n 2) Use the UP  B     and DOWN   C      keys to select the menu to be used:\n    • Setup (Setup Menu): To set the setting options.\n    • Option (Option Menu): To set the operating options\n    • Informations (Informations Menu): To read the counters, software version and other information.\n    • Manual Control (Manual control Menu): To trigger the test and manual control functions.\n    • Test (Test Menu): To check the proper functionning of effects\n    • Advanced (Advanced Menu): Access to the \"Advanced menu\" is recommended for a trained technical personnel.\n    To enable the \"Advanced\" see pag.13\n 3) Press F    to display the first item in the selected menu."
+    },
+    {
+     "n": 4,
+     "chunk_id": 2934,
+     "filename": "f5cb0c3a05fa87.pdf",
+     "page": 9,
+     "vector_score": 0.5376492418259844,
+     "text_score": 0.0,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: STAGE PROFILE PLUS SV / AE | ID: STAGE-PROFILE-PLUS-SV-AE]\nBefindet es sich hingegen im Eingabemodus für das Menü, kehrt die Anzeige automatisch in den Ruhezustand zurück, sofern nach Ablauf einer Wartezeit von circa 1 Minute keine Taste\n     gedrückt wurde. Wenn dieser Fall eintritt, wird ein eventuell geänderter Wert, der jedoch noch nicht durch Drücken der Taste ENTER bestätigt wurde, annulliert."
+    },
+    {
+     "n": 5,
+     "chunk_id": 1622,
+     "filename": "f5a78c3f494f28.pdf",
+     "page": 8,
+     "vector_score": 0.5368051528930702,
+     "text_score": 0.30000001192092896,
+     "rrf": 0.015873015873015872,
+     "content": "[Product: ALPHA BEAM 300 | ID: ALPHA-BEAM-300]\nstatus, the display shows the projector’s DMX address. During menu setting status, after a wait time (about 1 minute) without any key having been pressed, the display automatically\n      returns to rest status. It should be noted than when this condition occurs, any possible value that has been modified but not yet confirmed with the ENTER key will be cancelled."
+    }
+   ],
+   "timings_ms": {
+    "embed": 216,
+    "retrieval": 37,
+    "llm": 1098,
+    "total": 1352
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.003476,
+     "output": 0.0007,
+     "total": 0.004176
+    },
+    "input_tokens": 1738,
+    "output_tokens": 70,
+    "reasoning_tokens": 0,
+    "total_tokens": 1808
+   }
+  }
+ }
+}

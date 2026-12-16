@@ -1,0 +1,87 @@
+{
+ "id": "g12",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 920,
+ "response": {
+  "answer": "That's outside my scope. Try asking something else.",
+  "abstained": true,
+  "citations": [],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 1102,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 22,
+     "vector_score": 0.5026987048416174,
+     "text_score": 0.5,
+     "rrf": 0.03009207275993712,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nFACTORY DEFAULT\n                                                                             Allows you to restore default values of all channels (128).\n                                                                             1) Press  F      – a confirmation message appears on the display (Reset\n                                                                                 calibration to factory default ?).\n                                                                             2) Select YES to reset calibration to factory default or NO to keep the\n                                                                                 current setting and return to the top menu level.\nALPHA BEAM 700                                                          22"
+    },
+    {
+     "n": 2,
+     "chunk_id": 2726,
+     "filename": "f5b5ba9cbedcb3.pdf",
+     "page": 12,
+     "vector_score": 0.4724458894862502,
+     "text_score": 0.5,
+     "rrf": 0.027417840375586856,
+     "content": "[Product: A.LEDA WASH K5 / K10 / K20 | ID: A-LEDA-WASH-K5-K10-K20-F5B5]\nFACTORY DEFAULT\n                                                                      Allows you to restore default values of all channels (128).\n                                                                      1) Press  F      – a confirmation message appears on the display (Reset\n                                                                          calibration to factory default ?).\n                                                                      2) Select YES to reset calibration to factory default or NO to keep the\n                                                                          current setting and return to the top menu level.\n\n\n\n\nALEDA WASH                                                       12"
+    },
+    {
+     "n": 3,
+     "chunk_id": 3402,
+     "filename": "f5d96220c65ba4.pdf",
+     "page": 12,
+     "vector_score": 0.468574329274128,
+     "text_score": 0.5,
+     "rrf": 0.025657894736842105,
+     "content": "[Product: A.LEDA WASH K5 / K10 / K20 | ID: A-LEDA-WASH-K5-K10-K20-F5D9]\nFACTORY DEFAULT\n                                                                       Allows you to restore default values of all channels (128).\n                                                                       1) Press  F      – a confirmation message appears on the display (Reset\n                                                                           calibration to factory default ?).\n                                                                       2) Select YES to reset calibration to factory default or NO to keep the\n                                                                           current setting and return to the top menu level.\n\n\n\n\nA.LEDA WASH                                                       12"
+    },
+    {
+     "n": 4,
+     "chunk_id": 878,
+     "filename": "f54caaaafd593c.pdf",
+     "page": 29,
+     "vector_score": 0.4330628047306183,
+     "text_score": 1.2000000476837158,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: ALPHA WASH 300 | ID: ALPHA-WASH-300]\nBIT % EFFECT\n\n255 100\n\n       128 50.0\n       127 49.7\n\n77                30.0\n76                  29.7\n\n26                 10.0\n        25              9.7\n\n        0                   0.0\n Complete reset is activated passing\nthroug the unused range and staying\n5 seconds in complete reset levels.\n\nCOMPLETE RESET\nPAN / TILT RESET\n\nPAN / TILT RESET\nEFFECTS RESET\n\nEFFECTS RESET\n\nUNUSED RANGE\n\nPan / Tilt reset is activated passing\nthroug the unused range and staying\n5 seconds in Pan / Tilt reset levels.\n\nEffects reset is activated passing\nthroug the unused range and staying\n5 seconds in Effects reset levels.\n\nCOMPLETE RESET"
+    },
+    {
+     "n": 5,
+     "chunk_id": 1323,
+     "filename": "f5a063e16bc641.pdf",
+     "page": 15,
+     "vector_score": 0.4979598818993498,
+     "text_score": 0.5,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: A.LEDA B-EYE K10 / K20 | ID: A-LEDA-B-EYE-K10-K20]\nFACTORY DEFAULT\n                                                                                   Allows you to restore default values of all channels (128).\n                                                                                   1) Press  F      – a confirmation message appears on the display (Reset\n                                                                                       calibration to factory default ?).\n                                                                                   2) Select YES to reset calibration to factory default or NO to keep the\n                                                                                       current setting and return to the top menu level."
+    }
+   ],
+   "timings_ms": {
+    "embed": 217,
+    "retrieval": 24,
+    "llm": 675,
+    "total": 918
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.002998,
+     "output": 0.00017,
+     "total": 0.003168
+    },
+    "input_tokens": 1499,
+    "output_tokens": 17,
+    "reasoning_tokens": 0,
+    "total_tokens": 1516
+   }
+  }
+ }
+}

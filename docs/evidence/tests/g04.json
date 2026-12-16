@@ -1,0 +1,109 @@
+{
+ "id": "g04",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 6655,
+ "response": {
+  "answer": "Manual hanya menyebut dua cara pemulihan, dan masing-masing punya cakupan terbatas.\n\n**1. Default Preset (opsi menu dan submenunya)**\n- Fungsi ini mengembalikan nilai default semua item menu opsi dan submenu terkait [3].\n- Tekan F. Akan muncul pesan konfirmasi \"Are you sure?\", lalu pilih YES untuk mengonfirmasi atau NO untuk membatalkan [3].\n- Jalan pintas: dari \"main menu\", tekan tombol RIGHT dan LEFT bersamaan sekali untuk langsung mengatur ulang ke pengaturan default (DEFAULT PRESET) [4].\n\n**2. Factory Default (kalibrasi)**\n- Fungsi ini mengembalikan nilai default semua kanal (128) [2].\n- Tekan F. Akan muncul pesan \"Reset calibration to factory default ?\", lalu pilih YES untuk mereset atau NO untuk tetap memakai pengaturan saat ini [2].\n\nManual tidak menyebut apakah Default Preset juga mereset menu Setup. Cakupan yang jelas hanya menu opsi [3] dan kalibrasi [2].",
+  "abstained": false,
+  "citations": [
+   {
+    "n": 2,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 22,
+    "chunk_id": 1102,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] FACTORY DEFAULT Allows you to restore default values of all channels (128). 1) Press F – a confirmation message appears on the display (Reset calibration…"
+   },
+   {
+    "n": 3,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 20,
+    "chunk_id": 1071,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] Used for restoring default values on all options menu items and relevant submenus. 1) Press F , a confirmation message (Are you sure?) appears on the dis…"
+   },
+   {
+    "n": 4,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 20,
+    "chunk_id": 1070,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] and return to the next higher level. (*) DEFAULT PRESET E D Save To Preset 3 By pressing the RIGHT key and the LEFT key simultaneously once entered in th…"
+   }
+  ],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 1016,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 15,
+     "vector_score": 0.5607682132263067,
+     "text_score": 1.7000000476837158,
+     "rrf": 0.029906956136464335,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nUSING THE MENU:\n 1) Press F     once – “Main Menu” appears on the display.\n 2) Use the UP   B    and DOWN   C      keys to select the menu to be used:\n    • Setup (Setup Menu): To set the setting options.\n    • Option (Option Menu): To set the operating options\n    • Informations (Informations Menu): To read the counters, software version and other information.\n    • Manual Control (Manual control Menu): To trigger the test and manual control functions.\n    • Test (Test Menu): To check the proper functionning of effects\n    • Advanced (Advanced Menu): Access to the \"Advanced menu\" is recommended for a trained technical personnel.\n    To enable the \"Advanced\" see pag.13\n 3) Press F    to display the first item in the selected menu."
+    },
+    {
+     "n": 2,
+     "chunk_id": 1102,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 22,
+     "vector_score": 0.5986339210649693,
+     "text_score": 1.0,
+     "rrf": 0.02844551282051282,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nFACTORY DEFAULT\n                                                                             Allows you to restore default values of all channels (128).\n                                                                             1) Press  F      – a confirmation message appears on the display (Reset\n                                                                                 calibration to factory default ?).\n                                                                             2) Select YES to reset calibration to factory default or NO to keep the\n                                                                                 current setting and return to the top menu level.\nALPHA BEAM 700                                                          22"
+    },
+    {
+     "n": 3,
+     "chunk_id": 1071,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 20,
+     "vector_score": 0.6514008045196533,
+     "text_score": 0.699999988079071,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nUsed for restoring default values on all options menu items and relevant submenus.\n                                                            1) Press F    , a confirmation message (Are you sure?) appears on the display.\n                                                            2) Select YES to confirm the selction or NO to keep current setting."
+    },
+    {
+     "n": 4,
+     "chunk_id": 1070,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 20,
+     "vector_score": 0.6170031200053179,
+     "text_score": 0.800000011920929,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nand return to the next higher level.\n                                                            (*) DEFAULT PRESET\n                                                                                       E                         D\n                                            Save To\n                                            Preset 3        By pressing the RIGHT             key and the LEFT           key simultaneously\n                                                            once entered in the \"main menu\" it is possible to quickly (short cut)\n                                                            reset the default settings (DEFAULT PRESET).\n                                                            Used for restoring default values on all options menu items and relevant submenus."
+    },
+    {
+     "n": 5,
+     "chunk_id": 1671,
+     "filename": "f5a78c3f494f28.pdf",
+     "page": 13,
+     "vector_score": 0.4779815375804901,
+     "text_score": 1.3000000715255737,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: ALPHA BEAM 300 | ID: ALPHA-BEAM-300]\nUTILIZZO DEL MENU:\n      1) Premere due volte il tasto SELECT – sul display appare “Opt”.\n      2) Con i tasti UP e DOWN selezionare il menu su cui si desidera operare:\n         • Opt (Options Menu): Impostazione delle opzioni di funzionamento.\n         • Info (Informations Menu): Lettura dei contatori,versione software ed altre informazioni.\n         • Test (Test functions Menu): Attivazione delle funzioni di test e di controllo manuale.\n      3) Premere il tasto ENTER per visualizzare la prima voce del menu selezionato.\n      4) Con i tasti UP e DOWN selezionare le voci del menu.\n  I\n      UTILIZZO DEL MENU SERVICE (Srvc):\n      ATTENZIONE! L’accesso al Menu Service è consigliato a personale tecnico qualificato."
+    }
+   ],
+   "timings_ms": {
+    "embed": 217,
+    "retrieval": 75,
+    "llm": 6359,
+    "total": 6652
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.003268,
+     "output": 0.00761,
+     "total": 0.010877999999999999
+    },
+    "input_tokens": 1634,
+    "output_tokens": 761,
+    "reasoning_tokens": 337,
+    "total_tokens": 2395
+   }
+  }
+ }
+}

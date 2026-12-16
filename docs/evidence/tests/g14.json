@@ -1,0 +1,87 @@
+{
+ "id": "g14",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 985,
+ "response": {
+  "answer": "Itu di luar cakupan saya. Coba tanyakan hal lain.",
+  "abstained": true,
+  "citations": [],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 1074,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 20,
+     "vector_score": 0.5143421871254221,
+     "text_score": 0.30000001192092896,
+     "rrf": 0.03149801587301587,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nSYSTEM ERRORS\n                                                            Shows a list of warnings and messages relevant to errors occurred since\n                  System\n Information\n                  Errors\n                                                            the fixtures switching-on.\n                                                            1) Pressing   F   you are allowed to reset the SYSTEM ERRORS list.\n                                                               A confirmation message (Are you sure you want to clear error list ?)\n                                                               appears on the display.\n                                                            2) Select YES to reset the list or NO to go back."
+    },
+    {
+     "n": 2,
+     "chunk_id": 331,
+     "filename": "f541b200971741.pdf",
+     "page": 22,
+     "vector_score": 0.5182310497233642,
+     "text_score": 0.0,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: ALPHA SPOT HPE 575 | ID: ALPHA-SPOT-HPE-575]\n3) Premere ENTER per visualizzare la versione di software            3) Press ENTER to display the installed software version. Press\n                       istallato. Premere SELECT per tornare al livello superiore del       SELECT to return to the top menu level.\n          B r d 2      menu."
+    },
+    {
+     "n": 3,
+     "chunk_id": 3235,
+     "filename": "f5cb0c3a05fa87.pdf",
+     "page": 35,
+     "vector_score": 0.34404723715219054,
+     "text_score": 0.4000000059604645,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: STAGE PROFILE PLUS SV / AE | ID: STAGE-PROFILE-PLUS-SV-AE]\nBlocage et déblocage mouvements Pan et Tilt - Consulter les instructions reportées dans le paragraphe DÉBALLAGE ET PRÉPARATION.\n     Ouverture et fermeture des couvercles latéraux - Consulter les instructions reportées dans le paragraphe DÉBALLAGE ET PRÉPARATION.\n     Remplacement lampe - Consulter les instructions relatives au montage et au centrage de la lampe reportées dans le paragraphe DÉBALLAGE ET PRÉPARATION.\n     Ouverture et fermeture du logement effets - Consulter les instructions reportées dans le paragraphe DÉBALLAGE ET PRÉPARATION."
+    },
+    {
+     "n": 4,
+     "chunk_id": 684,
+     "filename": "f54caaaafd593c.pdf",
+     "page": 8,
+     "vector_score": 0.5157512426376379,
+     "text_score": 0.0,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: ALPHA WASH 300 | ID: ALPHA-WASH-300]\neventuell geänderter Wert, der jedoch noch nicht durch Drücken der Taste ENTER bestätigt wurde, annulliert.\n\n- Figura 7\nPresionar el interruptor. El proyector inicia el procedimiento de puesta a cero de los efectos. Al mismo tiempo, en la pantalla aparecen las siguientes informaciones:"
+    },
+    {
+     "n": 5,
+     "chunk_id": 3383,
+     "filename": "f5d96220c65ba4.pdf",
+     "page": 10,
+     "vector_score": 0.4824817920470825,
+     "text_score": 0.30000001192092896,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: A.LEDA WASH K5 / K10 / K20 | ID: A-LEDA-WASH-K5-K10-K20-F5D9]\nSystem                                              SYSTEM ERRORS\n Information\n                Errors                                              Shows a list of warnings and messages relevant to errors occurred since\n                                                                    the fixtures switching-on.\n                                                                    1) Pressing  F    you are allowed to reset the SYSTEM ERRORS list.\n                                                                       A confirmation message (Are you sure you want to clear error list ?)\n                                                                       appears on the display."
+    }
+   ],
+   "timings_ms": {
+    "embed": 217,
+    "retrieval": 24,
+    "llm": 741,
+    "total": 983
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.002946,
+     "output": 0.00028,
+     "total": 0.0032259999999999997
+    },
+    "input_tokens": 1473,
+    "output_tokens": 28,
+    "reasoning_tokens": 0,
+    "total_tokens": 1501
+   }
+  }
+ }
+}

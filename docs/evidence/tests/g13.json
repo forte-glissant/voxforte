@@ -1,0 +1,10 @@
+{
+ "id": "g13",
+ "mode": "rag",
+ "http_status": 400,
+ "latency_ms": 0,
+ "response": {
+  "error": "empty_input",
+  "message": "Please enter a question or message."
+ }
+}

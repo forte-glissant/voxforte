@@ -6,6 +6,16 @@ Piper text-to-speech on CPU. Speech models and the dataset are inside the image.
 
 Source: https://github.com/forte-glissant/voxforte
 
+## Submission evidence
+
+Full report (Indonesian), with every input, output, intermediate result and screenshot:
+**[https://github.com/forte-glissant/voxforte/blob/master/docs/submission.md](https://github.com/forte-glissant/voxforte/blob/master/docs/submission.md)**
+
+* Golden set: 20/20 passed on this image ([test-summary.txt](https://github.com/forte-glissant/voxforte/blob/master/docs/evidence/test-summary.txt), [responses](https://github.com/forte-glissant/voxforte/tree/master/docs/evidence/tests)). One speech question is intermittently answered with an abstain.
+* Abstain / graceful failure: out-of-scope questions, unknown device, prompt injection, empty and over-long input, noisy audio.
+* Fresh pull: [log](https://github.com/forte-glissant/voxforte/blob/master/docs/evidence/fresh-pull.txt), [pull on another machine](https://github.com/forte-glissant/voxforte/blob/master/docs/evidence/screens/docker-pull-windows.png).
+* Screenshots: [Chat](https://github.com/forte-glissant/voxforte/blob/master/docs/evidence/screens/chat.png), [RAG](https://github.com/forte-glissant/voxforte/blob/master/docs/evidence/screens/rag.png), [Speech](https://github.com/forte-glissant/voxforte/blob/master/docs/evidence/screens/speech.png), [microphone](https://github.com/forte-glissant/voxforte/blob/master/docs/evidence/screens/uji-mikrofon.png).
+
 ## Quick start
 
 You need Docker with Compose, an Anthropic API key and a Voyage API key.

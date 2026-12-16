@@ -1,0 +1,122 @@
+{
+ "id": "g19",
+ "mode": "speech",
+ "http_status": 200,
+ "latency_ms": 9194,
+ "response": {
+  "abstained": false,
+  "audio_mime": "audio/wav",
+  "citations": [
+   {
+    "chunk_id": 1102,
+    "filename": "f55d228d13c5f8.pdf",
+    "n": 1,
+    "page": 22,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] FACTORY DEFAULT Allows you to restore default values of all channels (128). 1) Press F – a confirmation message appears on the display (Reset calibration…"
+   },
+   {
+    "chunk_id": 1071,
+    "filename": "f55d228d13c5f8.pdf",
+    "n": 4,
+    "page": 20,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] Used for restoring default values on all options menu items and relevant submenus. 1) Press F , a confirmation message (Are you sure?) appears on the dis…"
+   }
+  ],
+  "intermediate": {
+   "avg_logprob": -0.53600013256073,
+   "chunks": [
+    {
+     "chunk_id": 1102,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nFACTORY DEFAULT\n                                                                             Allows you to restore default values of all channels (128).\n                                                                             1) Press  F      – a confirmation message appears on the display (Reset\n                                                                                 calibration to factory default ?).\n                                                                             2) Select YES to reset calibration to factory default or NO to keep the\n                                                                                 current setting and return to the top menu level.\nALPHA BEAM 700                                                          22",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 22,
+     "position": 171,
+     "score": 0.01639344262295082,
+     "similarity": 0.5915118455886883,
+     "text_score": 0.30000001192092896
+    },
+    {
+     "chunk_id": 980,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\n• Photobiologische Sicherheit\n                                ACHTUNG: Mögliche riskante optische Strahlung wird von diesem Produkt abgegeben.\n             Gefahrenklasse 2   Nicht die Lampe fixieren, wenn sie in Betrieb ist. Kann für die Augen gefährlich sein. Der Projektor muss so positio-\n              Gemäß Norm        niert werden, dass der Mindestabstand der Projektorlinse vom menschlichen Auge mindestens 1 Meter beträgt, um\n                 EN 62471       einer fotobiologischen Gefährdung der Person vorzubeugen\n\nALPHA BEAM 700                                                         8",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 8,
+     "position": 49,
+     "score": 0.01639344262295082,
+     "similarity": 0.37163416316305686,
+     "text_score": 0.30000001192092896
+    },
+    {
+     "chunk_id": 1138,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nSignal transmission cable faulty or disconnected.              Replace the cables.\n               Incorrect addressing.                                          Check addresses (see instructions).\n               Fault in the electronic circuits.                              Call an authorised technician.\n               Lenses or reflector broken                                     Call an authorised technician.\n               Dust or grease deposited.                                      Clean (see instructions).\n\nALPHA BEAM 700                                                                       31",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 31,
+     "position": 207,
+     "score": 0.016129032258064516,
+     "similarity": 0.43495386838913275,
+     "text_score": 0.30000001192092896
+    },
+    {
+     "chunk_id": 1071,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nUsed for restoring default values on all options menu items and relevant submenus.\n                                                            1) Press F    , a confirmation message (Are you sure?) appears on the display.\n                                                            2) Select YES to confirm the selction or NO to keep current setting.",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 20,
+     "position": 140,
+     "score": 0.016129032258064516,
+     "similarity": 0.5842769989802252,
+     "text_score": 0.20000000298023224
+    },
+    {
+     "chunk_id": 1067,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nDefault         Reset To        SETTING\n                 Setting\n                            Preset           Dafault        Used to save 3 different settings of the items in the options menu and\n                                            Go Back         relative submenus.\n                                                            1) Press  F      - “Default preset” appears on the display.\n                             User\n                            Preset 1\n                                             Load\n                                            Preset 1\n                                                            2) Use the UP     B      and DOWN    C        keys to select one of the following\n                                                                configurations:",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 20,
+     "position": 136,
+     "score": 0.015873015873015872,
+     "similarity": 0.550922973426494,
+     "text_score": 0.20000000298023224
+    }
+   ],
+   "citations": [
+    {
+     "chunk_id": 1102,
+     "filename": "f55d228d13c5f8.pdf",
+     "n": 1,
+     "page": 22,
+     "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] FACTORY DEFAULT Allows you to restore default values of all channels (128). 1) Press F – a confirmation message appears on the display (Reset calibration…"
+    },
+    {
+     "chunk_id": 1071,
+     "filename": "f55d228d13c5f8.pdf",
+     "n": 4,
+     "page": 20,
+     "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] Used for restoring default values on all options menu items and relevant submenus. 1) Press F , a confirmation message (Are you sure?) appears on the dis…"
+    }
+   ],
+   "language": "id",
+   "no_speech_prob": 0.0009962917538359761,
+   "tool_calls": [
+    {
+     "abstain": false,
+     "best_vector_score": 0.5915118455886883,
+     "chunks": 5,
+     "embed_ms": 213,
+     "name": "search_manuals",
+     "query": "bagaimana cara mengembalikan ALFA B-AAM 700 ke pengaturan awal pubrik?",
+     "search_ms": 25
+    }
+   ],
+   "transcript": "bagaimana cara mengembalikan ALFA B-AAM 700 ke pengaturan awal pubrik?"
+  },
+  "language": "id",
+  "reply_text": "Saya asumsikan maksud Anda ALPHA BEAM 700. Untuk mengembalikan kalibrasi ke pengaturan pabrik, pilih menu Factory Default, tekan F, lalu pilih YES pada pesan \"Reset calibration to factory default?\" (NO untuk membatalkan) [1]. Untuk mengembalikan semua item menu opsi ke nilai default, tekan F pada menu Reset To Default, lalu pilih YES pada pesan \"Are you sure?\" [4].",
+  "retry": false,
+  "status": "ok",
+  "timings_ms": {
+   "llm": 3476,
+   "stt": 3128,
+   "total": 9188,
+   "tts": 2583
+  },
+  "transcript": "bagaimana cara mengembalikan ALFA B-AAM 700 ke pengaturan awal pubrik?"
+ }
+}

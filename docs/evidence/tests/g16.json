@@ -1,0 +1,242 @@
+{
+ "id": "g16",
+ "mode": "chat",
+ "http_status": 200,
+ "latency_ms": 2303,
+ "response": {
+  "abstained": false,
+  "citations": [
+   {
+    "chunk_id": 1028,
+    "filename": "f55d228d13c5f8.pdf",
+    "n": 1,
+    "page": 17,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] NOTE: On grey the default options SET UP MENU Dmx DMX ADDRESS Set Up Address xxx Address NOTE: without the DMX signal the Address (XXX) flashing Allows y…"
+   },
+   {
+    "chunk_id": 1017,
+    "filename": "f55d228d13c5f8.pdf",
+    "n": 3,
+    "page": 15,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] To enable the \"Advanced\" see pag.13 3) Press F to display the first item in the selected menu. 4) Use the UP B and DOWN C keys to select the MENU items. …"
+   }
+  ],
+  "intermediate": {
+   "chunks": [
+    {
+     "chunk_id": 1028,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nNOTE: On grey the default options\n                                                                               SET UP MENU\n                  Dmx                            DMX ADDRESS\n  Set Up                      Address xxx\n                 Address                         NOTE: without the DMX signal the Address (XXX) flashing\n                                                 Allows you to select the DMX ADDRESS.\n                                                 1) Press   F  - the current DMX Adress appear on the display.\n                                                 2) Use the UP     B  and DOWN         C\n                                                                                       , RIGHT       E",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 17,
+     "position": 97,
+     "score": 0.032266458495966696,
+     "similarity": 0.6967917680740356,
+     "text_score": 1.8000000715255737
+    },
+    {
+     "chunk_id": 1012,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nReversal of the display - Fig. 9\nTo activate this function, press UPB      and DOWN    C   keys simultaneously while the display is in the rest mode. This status will be memorised and\nmaintained even for the next time it will be switched on. To return to the initial state, repeat the operation all over again.\nSetting the projector starting address\nOn each projector, the starting address must be set for the control signal (addresses from 1 to 512).\nThe address can also be set with the projector switched off.\nSetting the address: see pag. 8.\nSetting the projector Fixture ID\nOn each projector, the Fixture ID address must be set for an easy identification of the fixtures in an installation (ID from 1 to 255).\nThe Fixture ID address can be set with the projector switched off.",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 15,
+     "position": 81,
+     "score": 0.031544957774465976,
+     "similarity": 0.5899929159875472,
+     "text_score": 2.0
+    },
+    {
+     "chunk_id": 1017,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nTo enable the \"Advanced\" see pag.13\n 3) Press F    to display the first item in the selected menu.\n 4) Use the UP   B    and DOWN   C      keys to select the MENU items.\n\n\nSetting addresses and options with the projector disconnected\nThe projector’s DMX address, as well as other possible operating options, can also be set when the appliance is disconnected from the electricity supply.\n                             F\nAll that is needed is to press      to momentarily activate the display and thus access the settings. Once the required operations have been carried out,\nthe display will switch off again after a wait time of 30 seconds.\n\nALPHA BEAM 700                                                            15                                                                   Continue ➔",
+     "file_name": "f55d228d13c5f8.pdf",
+     "page": 15,
+     "position": 86,
+     "score": 0.03125763125763126,
+     "similarity": 0.633316695690155,
+     "text_score": 1.600000023841858
+    },
+    {
+     "chunk_id": 1635,
+     "content": "[Product: ALPHA BEAM 300 | ID: ALPHA-BEAM-300]\nReversal of the display - Fig. 8\n      To activate this function, press UP and DOWN buttons simultaneously while the display is in the rest mode. This status will be memorised and maintained even for the next time it will be\n      switched on. To return to the initial state, repeat the operation all over again.\n      Setting the projector starting address - Fig. 9\n      On each projector, the starting address must be set for the control signal (addresses from 1 to 495) considering that each Alpha Beam 300 occupies max 18 channels. The address can\nGB    also be set with the projector switched off.\n      Setting the address:\n      1) Press SELECT to enter address setting mode.\n      2) Set the address using the UP and DOWN keys.",
+     "file_name": "f5a78c3f494f28.pdf",
+     "page": 9,
+     "position": 165,
+     "score": 0.029116045245077504,
+     "similarity": 0.5484890236099703,
+     "text_score": 1.899999976158142
+    },
+    {
+     "chunk_id": 2683,
+     "content": "[Product: A.LEDA WASH K5 / K10 / K20 | ID: A-LEDA-WASH-K5-K10-K20-F5B5]\nNOTE: On grey the default options\n                                                                          SET UP MENU\n                                             DMX ADDRESS\n                Dmx                          NOTE: without the DMX signal the Address (XXX) flashing\n  Set Up                   Address xxx\n               Address                       Allows you to select the DMX ADDRESS.\n                                             1) Press  F   - the current DMX Adress appear on the display.\n                                             2) Use the UP     B  and DOWN        C, RIGHT      E\n                                                                                             keys to plan the DMX\n                                                 Address.",
+     "file_name": "f5b5ba9cbedcb3.pdf",
+     "page": 8,
+     "position": 40,
+     "score": 0.02819138376017471,
+     "similarity": 0.5600075054159794,
+     "text_score": 1.399999976158142
+    }
+   ],
+   "raw_response": {
+    "content_blocks": [
+     {
+      "text": "On the ALPHA BEAM 700, the first step is to press **F**. The current DMX address then appears on the display [1].\n\nAfter that, use the UP, DOWN and RIGHT keys to set the address [1]. The address can also be set while the projector is switched off. To do this, press F to briefly turn the display on. The display switches off again after 30 seconds [3].",
+      "type": "text"
+     }
+    ],
+    "llm_calls": 1,
+    "model": "claude-sonnet-5-5",
+    "stop_reason": "end_turn",
+    "tool_calls": [
+     {
+      "abstain": false,
+      "best_vector_score": 0.6967917680740356,
+      "chunks": 5,
+      "embed_ms": 220,
+      "name": "search_manuals",
+      "query": "What is the first step to set the DMX address on the Alpha Beam 700?",
+      "search_ms": 53
+     }
+    ],
+    "usage": {
+     "cache_creation_input_tokens": 0,
+     "cached_input_tokens": 0,
+     "cost": {
+      "cache_read": 0.0,
+      "cache_write": 0.0,
+      "input": 0.006004,
+      "output": 0.00117,
+      "total": 0.007174
+     },
+     "input_tokens": 3002,
+     "output_tokens": 117,
+     "reasoning_tokens": 0,
+     "total_tokens": 3119
+    }
+   },
+   "timings_ms": {
+    "embed_ms": 220,
+    "llm_ms": 2022,
+    "search_ms": 53,
+    "total_ms": 2295
+   }
+  },
+  "lang": "en",
+  "raw_llm": "{\"container\":null,\"content\":[{\"text\":\"On the ALPHA BEAM 700, the first step is to press **F**. The current DMX address then appears on the display [1].\\n\\nAfter that, use the UP, DOWN and RIGHT keys to set the address [1]. The address can also be set while the projector is switched off. To do this, press F to briefly turn the display on. The display switches off again after 30 seconds [3].\",\"type\":\"text\"}],\"diagnostics\":null,\"id\":\"msg_011Ci53DrzgTerYXuGe4LFZv\",\"input_transformations\":[],\"model\":\"claude-sonnet-5-5\",\"role\":\"assistant\",\"stop_details\":null,\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"type\":\"message\",\"usage\":{\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"inference_geo\":\"global\",\"input_tokens\":3002,\"output_tokens\":117,\"output_tokens_details\":{\"thinking_tokens\":0},\"service_tier\":\"standard\",\"speed\":\"standard\"}}",
+  "raw_response": {
+   "content_blocks": [
+    {
+     "text": "On the ALPHA BEAM 700, the first step is to press **F**. The current DMX address then appears on the display [1].\n\nAfter that, use the UP, DOWN and RIGHT keys to set the address [1]. The address can also be set while the projector is switched off. To do this, press F to briefly turn the display on. The display switches off again after 30 seconds [3].",
+     "type": "text"
+    }
+   ],
+   "llm_calls": 1,
+   "model": "claude-sonnet-5-5",
+   "stop_reason": "end_turn",
+   "tool_calls": [
+    {
+     "abstain": false,
+     "best_vector_score": 0.6967917680740356,
+     "chunks": 5,
+     "embed_ms": 220,
+     "name": "search_manuals",
+     "query": "What is the first step to set the DMX address on the Alpha Beam 700?",
+     "search_ms": 53
+    }
+   ],
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.006004,
+     "output": 0.00117,
+     "total": 0.007174
+    },
+    "input_tokens": 3002,
+    "output_tokens": 117,
+    "reasoning_tokens": 0,
+    "total_tokens": 3119
+   }
+  },
+  "retrieved": [
+   {
+    "chunk_id": 1028,
+    "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nNOTE: On grey the default options\n                                                                               SET UP MENU\n                  Dmx                            DMX ADDRESS\n  Set Up                      Address xxx\n                 Address                         NOTE: without the DMX signal the Address (XXX) flashing\n                                                 Allows you to select the DMX ADDRESS.\n                                                 1) Press   F  - the current DMX Adress appear on the display.\n                                                 2) Use the UP     B  and DOWN         C\n                                                                                       , RIGHT       E",
+    "file_name": "f55d228d13c5f8.pdf",
+    "page": 17,
+    "position": 97,
+    "score": 0.032266458495966696,
+    "similarity": 0.6967917680740356,
+    "text_score": 1.8000000715255737
+   },
+   {
+    "chunk_id": 1012,
+    "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nReversal of the display - Fig. 9\nTo activate this function, press UPB      and DOWN    C   keys simultaneously while the display is in the rest mode. This status will be memorised and\nmaintained even for the next time it will be switched on. To return to the initial state, repeat the operation all over again.\nSetting the projector starting address\nOn each projector, the starting address must be set for the control signal (addresses from 1 to 512).\nThe address can also be set with the projector switched off.\nSetting the address: see pag. 8.\nSetting the projector Fixture ID\nOn each projector, the Fixture ID address must be set for an easy identification of the fixtures in an installation (ID from 1 to 255).\nThe Fixture ID address can be set with the projector switched off.",
+    "file_name": "f55d228d13c5f8.pdf",
+    "page": 15,
+    "position": 81,
+    "score": 0.031544957774465976,
+    "similarity": 0.5899929159875472,
+    "text_score": 2.0
+   },
+   {
+    "chunk_id": 1017,
+    "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nTo enable the \"Advanced\" see pag.13\n 3) Press F    to display the first item in the selected menu.\n 4) Use the UP   B    and DOWN   C      keys to select the MENU items.\n\n\nSetting addresses and options with the projector disconnected\nThe projector’s DMX address, as well as other possible operating options, can also be set when the appliance is disconnected from the electricity supply.\n                             F\nAll that is needed is to press      to momentarily activate the display and thus access the settings. Once the required operations have been carried out,\nthe display will switch off again after a wait time of 30 seconds.\n\nALPHA BEAM 700                                                            15                                                                   Continue ➔",
+    "file_name": "f55d228d13c5f8.pdf",
+    "page": 15,
+    "position": 86,
+    "score": 0.03125763125763126,
+    "similarity": 0.633316695690155,
+    "text_score": 1.600000023841858
+   },
+   {
+    "chunk_id": 1635,
+    "content": "[Product: ALPHA BEAM 300 | ID: ALPHA-BEAM-300]\nReversal of the display - Fig. 8\n      To activate this function, press UP and DOWN buttons simultaneously while the display is in the rest mode. This status will be memorised and maintained even for the next time it will be\n      switched on. To return to the initial state, repeat the operation all over again.\n      Setting the projector starting address - Fig. 9\n      On each projector, the starting address must be set for the control signal (addresses from 1 to 495) considering that each Alpha Beam 300 occupies max 18 channels. The address can\nGB    also be set with the projector switched off.\n      Setting the address:\n      1) Press SELECT to enter address setting mode.\n      2) Set the address using the UP and DOWN keys.",
+    "file_name": "f5a78c3f494f28.pdf",
+    "page": 9,
+    "position": 165,
+    "score": 0.029116045245077504,
+    "similarity": 0.5484890236099703,
+    "text_score": 1.899999976158142
+   },
+   {
+    "chunk_id": 2683,
+    "content": "[Product: A.LEDA WASH K5 / K10 / K20 | ID: A-LEDA-WASH-K5-K10-K20-F5B5]\nNOTE: On grey the default options\n                                                                          SET UP MENU\n                                             DMX ADDRESS\n                Dmx                          NOTE: without the DMX signal the Address (XXX) flashing\n  Set Up                   Address xxx\n               Address                       Allows you to select the DMX ADDRESS.\n                                             1) Press  F   - the current DMX Adress appear on the display.\n                                             2) Use the UP     B  and DOWN        C, RIGHT      E\n                                                                                             keys to plan the DMX\n                                                 Address.",
+    "file_name": "f5b5ba9cbedcb3.pdf",
+    "page": 8,
+    "position": 40,
+    "score": 0.02819138376017471,
+    "similarity": 0.5600075054159794,
+    "text_score": 1.399999976158142
+   }
+  ],
+  "sources": [
+   {
+    "chunk_id": 1028,
+    "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nNOTE: On grey the default options\n                                                                               SET UP MENU\n                  Dmx                            DMX ADDRESS\n  Set Up                      Address xxx\n                 Address                         NOTE: without the DMX signal the Address (XXX) flashing\n                                                 Allows you to select the DMX ADDRESS.\n                                                 1) Press   F  - the current DMX Adress appear on the display.\n                                                 2) Use the UP     B  and DOWN         C\n                                                                                       , RIGHT       E",
+    "file_name": "f55d228d13c5f8.pdf",
+    "page": 17,
+    "position": 97,
+    "score": 0.032266458495966696,
+    "similarity": 0.6967917680740356,
+    "text_score": 1.8000000715255737
+   },
+   {
+    "chunk_id": 1017,
+    "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nTo enable the \"Advanced\" see pag.13\n 3) Press F    to display the first item in the selected menu.\n 4) Use the UP   B    and DOWN   C      keys to select the MENU items.\n\n\nSetting addresses and options with the projector disconnected\nThe projector’s DMX address, as well as other possible operating options, can also be set when the appliance is disconnected from the electricity supply.\n                             F\nAll that is needed is to press      to momentarily activate the display and thus access the settings. Once the required operations have been carried out,\nthe display will switch off again after a wait time of 30 seconds.\n\nALPHA BEAM 700                                                            15                                                                   Continue ➔",
+    "file_name": "f55d228d13c5f8.pdf",
+    "page": 15,
+    "position": 86,
+    "score": 0.03125763125763126,
+    "similarity": 0.633316695690155,
+    "text_score": 1.600000023841858
+   }
+  ],
+  "text": "On the ALPHA BEAM 700, the first step is to press **F**. The current DMX address then appears on the display [1].\n\nAfter that, use the UP, DOWN and RIGHT keys to set the address [1]. The address can also be set while the projector is switched off. To do this, press F to briefly turn the display on. The display switches off again after 30 seconds [3].",
+  "timings": {
+   "embed_ms": 220,
+   "llm_ms": 2022,
+   "search_ms": 53,
+   "total_ms": 2295
+  }
+ }
+}

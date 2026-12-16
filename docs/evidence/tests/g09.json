@@ -1,0 +1,102 @@
+{
+ "id": "g09",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 1568,
+ "response": {
+  "answer": "Replace the lamp immediately if it is damaged or deformed by heat. Also read the \"operating instructions\" provided by the lamp manufacturer. [1]\n\nBefore any maintenance, cut off mains power. After switching off, wait at least 35 minutes before removing any parts of the fitting, to avoid burns. After that time the likelihood of the lamp exploding is virtually nil. [4]",
+  "abstained": false,
+  "citations": [
+   {
+    "n": 1,
+    "filename": "f5daf72b05cbd6.pdf",
+    "page": 2,
+    "chunk_id": 3561,
+    "snippet": "[Product: SUPERSHARPY | ID: SUPERSHARPY] • Lamp The fitting mounts a high-pressure lamp that needs an external igniter. This igniter is fitted onto the apparatus. - Carefully read the \"operating instr…"
+   },
+   {
+    "n": 4,
+    "filename": "f5daf72b05cbd6.pdf",
+    "page": 2,
+    "chunk_id": 3560,
+    "snippet": "[Product: SUPERSHARPY | ID: SUPERSHARPY] • Maintenance Before starting any maintenance work or cleaning the projector, cut off power from the mains supply. After switching off, do not remove any parts…"
+   }
+  ],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 3561,
+     "filename": "f5daf72b05cbd6.pdf",
+     "page": 2,
+     "vector_score": 0.4932734656226907,
+     "text_score": 0.800000011920929,
+     "rrf": 0.031099324975891997,
+     "content": "[Product: SUPERSHARPY | ID: SUPERSHARPY]\n• Lamp\n                                    The fitting mounts a high-pressure lamp that needs an external igniter. This igniter is fitted onto the\n                                    apparatus.\n                                    - Carefully read the \"operating instructions\" provided by the lamp manufacturer.\n                                    - Immediately replace the lamp if damaged or deformed by heat.\n\n                                    • Battery\n                                    This product contains a rechargeable lead-acid or lithium iron tetraphosphate battery. To preserve\n                                    the environment, please dispose the battery at the end of its life according to the regulation in force.\n                          LiFePO4\n                             Pb"
+    },
+    {
+     "n": 2,
+     "chunk_id": 941,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 2,
+     "vector_score": 0.47024139407174603,
+     "text_score": 0.6000000238418579,
+     "rrf": 0.027777777777777776,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\n• Lamp\n                                The fitting mounts a high-pressure lamp that needs an external igniter. This igniter is fitted onto the apparatus.\n                                - Carefully read the \"operating instructions\" provided by the lamp manufacturer.\n                                - Immediately replace the lamp if damaged or deformed by heat."
+    },
+    {
+     "n": 3,
+     "chunk_id": 3621,
+     "filename": "f5daf72b05cbd6.pdf",
+     "page": 13,
+     "vector_score": 0.4548844234610925,
+     "text_score": 0.6000000238418579,
+     "rrf": 0.027071520029266508,
+     "content": "[Product: SUPERSHARPY | ID: SUPERSHARPY]\nLAMP HOURS\nIt lets you view lamp working hours (total and partial).\nTotal counter\nIt counts the number of projector working hours with the lamp on (from construction to date).\nPartial counter\nIt counts the number of lamp partial working hours from the last reset to date.\n\nPress OK to reset the partial counter. A confirmation message appears on the display (Are you sure ?)\nSelect YES to confirm reset."
+    },
+    {
+     "n": 4,
+     "chunk_id": 3560,
+     "filename": "f5daf72b05cbd6.pdf",
+     "page": 2,
+     "vector_score": 0.5235902539125314,
+     "text_score": 0.4000000059604645,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: SUPERSHARPY | ID: SUPERSHARPY]\n• Maintenance\n                                    Before starting any maintenance work or cleaning the projector, cut off power from the mains\n                                    supply.\n                                    After switching off, do not remove any parts of the fitting, to avoid getting burnt for at least 35\n                                    minutes. After this time the likelihood of the lamp exploding is virtually nill.\n                                    The fitting is designed to hold in any splinters produced by a lamp exploding. The lenses must be\n                                    mounted and, if visibly damaged, they have to be replaced with genuine spares."
+    },
+    {
+     "n": 5,
+     "chunk_id": 32,
+     "filename": "f541b200971741.pdf",
+     "page": 2,
+     "vector_score": 0.5110903090888446,
+     "text_score": 0.4000000059604645,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: ALPHA SPOT HPE 575 | ID: ALPHA-SPOT-HPE-575]\n- Leggere attentamente le “istruzioni d’uso” fornite dal                       lamp manufacturer.\n                       costruttore della lampada.                                               - Immediately replace the lamp if damaged or deformed by\n                    - Sostituire immediatamente la lampada se danneggiata o                        heat.\n                       deformata dal calore."
+    }
+   ],
+   "timings_ms": {
+    "embed": 221,
+    "retrieval": 25,
+    "llm": 1320,
+    "total": 1567
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.002734,
+     "output": 0.00129,
+     "total": 0.004024
+    },
+    "input_tokens": 1367,
+    "output_tokens": 129,
+    "reasoning_tokens": 0,
+    "total_tokens": 1496
+   }
+  }
+ }
+}

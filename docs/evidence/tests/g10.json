@@ -1,0 +1,73 @@
+{
+ "id": "g10",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 278,
+ "response": {
+  "answer": "That's outside my scope. Try asking something else.",
+  "abstained": true,
+  "citations": [],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 838,
+     "filename": "f54caaaafd593c.pdf",
+     "page": 22,
+     "vector_score": 0.20075935723660465,
+     "text_score": 0.20000000298023224,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: ALPHA WASH 300 | ID: ALPHA-WASH-300]\nUsed for displaying the projector DMX channel level. The\nchannel indicated with Ch1 corresponds to the first channel\nfrom the set address.\n1) Press ENTER – the first channel appears on the display\n(Ch1).\n2) Use the UP and DOWN keys to select the channel.\n3) Press ENTER to display the channel level (value between 0\nand 255) - Press SELECT to return to the top menu level.\n\n\nUsed for resetting the projector.\n1) Press ENTER – a confirmation message appears on the\ndisplay (Ok?).\n2) Press ENTER to reset (the display blinks for several\nseconds), or SELECT to return to the top level without\nresetting."
+    },
+    {
+     "n": 2,
+     "chunk_id": 3631,
+     "filename": "f5daf72b05cbd6.pdf",
+     "page": 17,
+     "vector_score": 0.32416629791259766,
+     "text_score": 0.0,
+     "rrf": 0.01639344262295082,
+     "content": "[Product: SUPERSHARPY | ID: SUPERSHARPY]\nGobo 4\n                                                                                                   GOD005-004"
+    },
+    {
+     "n": 3,
+     "chunk_id": 2201,
+     "filename": "f5b33bbcbaf04d.pdf",
+     "page": 10,
+     "vector_score": 0.19980748596102305,
+     "text_score": 0.20000000298023224,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: ALPHA WASH 1200 | ID: ALPHA-WASH-1200]\nDOWN\n                          Decreases the value displayed (with auto-repetitions) or passes to the next item in the menu.\n                          For a quick access to a parameter’s minimum value or to the first item of a menu, press the UP button while holding down the DOWN button.\n\n\n         UP\n                          Increases the value displayed (with auto-repetitions) or passes to the next item in a menu.\n                          For a quick access to a parameter’s maximum value or to the first item of a menu, press the DOWN button while pressing the UP button.\n\n\n      ENTER\n                          Confirms the displayed value, or activates the displayed function, or enters the successive menu. If ENTER is not pressed no settings will be confirmed."
+    },
+    {
+     "n": 4,
+     "chunk_id": 3563,
+     "filename": "f5daf72b05cbd6.pdf",
+     "page": 3,
+     "vector_score": 0.3176804766965351,
+     "text_score": 0.0,
+     "rrf": 0.016129032258064516,
+     "content": "[Product: SUPERSHARPY | ID: SUPERSHARPY]\nUNPACKING AND PREPARATION\n\n 1\n\n\n\n                                                                                                                                                                                               IST00K/001\n                                                                                                                                                C61390\n\n\n                                                                                              HARPY\n                                       ®\n                                                                      SUPERS\n                       ENGLISH"
+    },
+    {
+     "n": 5,
+     "chunk_id": 135,
+     "filename": "f541b200971741.pdf",
+     "page": 10,
+     "vector_score": 0.21501043021803412,
+     "text_score": 0.20000000298023224,
+     "rrf": 0.015873015873015872,
+     "content": "[Product: ALPHA SPOT HPE 575 | ID: ALPHA-SPOT-HPE-575]\nDOWN\n                          Decreases the value displayed (with auto-repetitions) or passes to the next item in the menu.\n                          For a quick access to a parameter’s minimum value or to the first item of a menu, press the UP button while holding down the DOWN button.\n\n\n         UP\n                          Increases the value displayed (with auto-repetitions) or passes to the next item in a menu.\n                          For a quick access to a parameter’s maximum value or to the first item of a menu, press the DOWN button while pressing the UP button.\n\n\n      ENTER\n                          Confirms the displayed value, or activates the displayed function, or enters the successive menu. If ENTER is not pressed no settings will be confirmed."
+    }
+   ],
+   "timings_ms": {
+    "embed": 218,
+    "retrieval": 41,
+    "llm": 0,
+    "total": 259
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": null
+  }
+ }
+}

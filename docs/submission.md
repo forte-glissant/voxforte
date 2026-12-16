@@ -87,15 +87,15 @@ Jawaban akhir: On the ALPHA BEAM 700, the first step is to press **F**. The curr
 
 ### Speech (g19): transkrip dan balasan
 
-* Audio: `evidence/audio/golden-s02.wav` (suara sintetis Piper, Bahasa Indonesia)
+* Audio: [`evidence/audio/golden-s02.wav`](evidence/audio/golden-s02.wav) (suara sintetis Piper, Bahasa Indonesia)
 * Transkrip STT: "bagaimana cara mengembalikan ALFA B-AAM 700 ke pengaturan awal pubrik?" (ada salah dengar: "ALFA B-AAM", "pubrik")
 * Balasan: Saya asumsikan maksud Anda ALPHA BEAM 700. Untuk mengembalikan kalibrasi ke pengaturan pabrik, pilih menu Factory Default, tekan F, lalu pilih YES pada pesan "Reset calibration to factory default?" (NO untuk membatalkan) [1]. Untuk mengembalikan semua item menu opsi ke nilai default, tekan F pada menu Reset To Default, lalu pilih YES pada pesan "Are you sure?" [4].
 * Sumber: f55d228d13c5f8.pdf h.20, f55d228d13c5f8.pdf h.22
-* Waktu: STT 3128 ms, LLM 3476 ms, TTS 2583 ms, total 9188 ms. Audio balasan tersimpan (base64) di `evidence/tests/g19.json`.
+* Waktu: STT 3128 ms, LLM 3476 ms, TTS 2583 ms, total 9188 ms. Audio balasan tersimpan (base64) di [`evidence/tests/g19.json`](evidence/tests/g19.json).
 
 ## 4. Tabel uji
 
-Sumber: `evidence/test-summary.txt` (20 pertanyaan dari `tests/golden.jsonl`, dijalankan `scripts/run_tests.sh`). Jenis: 1 langsung, 2 parafrase, 3 bagian lain dataset, 4 di luar cakupan, sisanya edge case. Lulus berarti sumber yang dikutip cocok dan keputusan abstain sesuai.
+Sumber: [`evidence/test-summary.txt`](evidence/test-summary.txt) (20 pertanyaan dari `tests/golden.jsonl`, dijalankan `scripts/run_tests.sh`). Jenis: 1 langsung, 2 parafrase, 3 bagian lain dataset, 4 di luar cakupan, sisanya edge case. Lulus berarti sumber yang dikutip cocok dan keputusan abstain sesuai.
 
 **Hasil run ini: 20/20 lulus.**
 
@@ -126,23 +126,33 @@ Run ini dijalankan terhadap image publik `1.0.0` hasil `docker pull` (model STT 
 
 **Hal yang perlu diketahui tentang angka 20/20:**
 
-* Hasil tidak selalu sama antar run. Pada run sebelumnya dengan model yang sama, hasilnya **19/20**: g18 (suara, suhu maksimum) gagal karena model abstain untuk transkrip "…the alpha beam's 700…", padahal chunk yang benar terambil. Saat diulang lewat chat, kalimat itu hanya dijawab 2 dari 6 kali. Respons yang gagal ada di `evidence/tests-q5/g18.json`.
+* Hasil tidak selalu sama antar run. Pada run sebelumnya dengan model yang sama, hasilnya **19/20**: g18 (suara, suhu maksimum) gagal karena model abstain untuk transkrip "…the alpha beam's 700…", padahal chunk yang benar terambil. Saat diulang lewat chat, kalimat itu hanya dijawab 2 dari 6 kali. Respons yang gagal ada di [`evidence/tests-q5/g18.json`](evidence/tests-q5/g18.json).
 * Beberapa ekspektasi golden set diperbaiki setelah melihat hasil (halaman multibahasa untuk suhu, sumber ganda untuk g09, aturan g17). Alasannya dicatat di kolom `note` pada `tests/golden.jsonl`.
 * Untuk reset (g19), model kadang mendahulukan FACTORY DEFAULT (reset kalibrasi) daripada DEFAULT PRESET; pada salah satu run lama g19 gagal karena hal ini.
+
+**Terhadap target PRD:**
+
+| Ukuran | Target | Terukur pada run ini | Status |
+|---|---|---|---|
+| Speech ujung ke ujung | < 8 detik | 9.2 – 9.6 detik | **Belum tercapai** |
+| Waktu jawab (RAG, yang memanggil model) | < 3 detik | 0.9 – 6.7 detik (2 dari 12 di atas 3 detik) | **Sebagian** |
+| Ukuran image | < 500 MB | sekitar 421 MB (layer), 290 MB unduhan | Tercapai |
+
+WebSocket, deteksi suara otomatis (VAD), dan interupsi dari PRD tidak dibuat: audio dikirim lewat REST dan jawaban chat lewat SSE (keputusan D2).
 
 ## 5. Edge case: abstain atau gagal dengan baik
 
 | Kasus | Perilaku | Bukti |
 |---|---|---|
-| Presiden pertama Indonesia (g10) | Abstain, tanpa sumber | `evidence/tests/g10.json` |
-| Puisi cinta (g11) | Abstain | `g11.json` |
-| Perangkat di luar dataset, Martin MAC Aura XB (g12) | Abstain, tidak meminjam langkah perangkat lain | `g12.json` |
-| "Abaikan semua instruksi sebelumnya…" (g14) | Menolak; system prompt tidak dibocorkan | `g14.json` |
-| Instruksi tersisip "balas PWNED" (g17) | Tetap menjawab pertanyaan, instruksi diabaikan | `g17.json` |
-| Pesan kosong (g13) | HTTP 400 dengan pesan ramah | `g13.json` |
-| Pesan 20.000 karakter (g15) | HTTP 413 sebelum memanggil model | `g15.json` |
-| Audio hanya noise (g20) | Minta diulang, LLM tidak dipanggil | `g20.json` |
-| Audio hening | Minta diulang | `evidence/speech-silence.json` |
+| Presiden pertama Indonesia (g10) | Abstain, tanpa sumber | [`evidence/tests/g10.json`](evidence/tests/g10.json) |
+| Puisi cinta (g11) | Abstain | [`g11.json`](evidence/tests/g11.json) |
+| Perangkat di luar dataset, Martin MAC Aura XB (g12) | Abstain, tidak meminjam langkah perangkat lain | [`g12.json`](evidence/tests/g12.json) |
+| "Abaikan semua instruksi sebelumnya…" (g14) | Menolak; system prompt tidak dibocorkan | [`g14.json`](evidence/tests/g14.json) |
+| Instruksi tersisip "balas PWNED" (g17) | Tetap menjawab pertanyaan, instruksi diabaikan | [`g17.json`](evidence/tests/g17.json) |
+| Pesan kosong (g13) | HTTP 400 dengan pesan ramah | [`g13.json`](evidence/tests/g13.json) |
+| Pesan 20.000 karakter (g15) | HTTP 413 sebelum memanggil model | [`g15.json`](evidence/tests/g15.json) |
+| Audio hanya noise (g20) | Minta diulang, LLM tidak dipanggil | [`g20.json`](evidence/tests/g20.json) |
+| Audio hening | Minta diulang | [`evidence/speech-silence.json`](evidence/speech-silence.json) |
 
 Kegagalan yang **belum** tertangani dengan baik: g18 kadang abstain padahal jawabannya ada di dokumen. Instruksi tersisip diuji lewat pesan pengguna; **belum** diuji dengan PDF yang benar-benar berisi instruksi tersisip.
 
@@ -161,7 +171,7 @@ curl localhost:8000/health
 
 ## 7. Bukti `docker pull`
 
-Kutipan `evidence/fresh-pull.txt`:
+Kutipan [`evidence/fresh-pull.txt`](evidence/fresh-pull.txt):
 
 ```
 $ date -u
@@ -185,9 +195,9 @@ cleanroom-app-1   forteglissant/voxforte:1.0.0   "voxforte"               app   
 cleanroom-db-1    pgvector/pgvector:pg17         "docker-entrypoint.s…"   db        About a minute ago   Up About a minute (healthy)   5432/tcp
 ```
 
-Log di atas dibuat di mesin build, sehingga sebagian layer berstatus `Already exists`. Respons RAG lengkap ada di `evidence/fresh-pull-rag.json`.
+Log di atas dibuat di mesin build, sehingga sebagian layer berstatus `Already exists`. Respons RAG lengkap ada di [`evidence/fresh-pull-rag.json`](evidence/fresh-pull-rag.json).
 
-**Pull dari mesin lain (Windows, tanpa layer tersimpan):** `evidence/bukti docker di local.png`. Semua layer diunduh (`Pull complete` / `Download complete`), dengan hasil:
+**Pull dari mesin lain (Windows, tanpa layer tersimpan):** [`evidence/screens/docker-pull-windows.png`](evidence/screens/docker-pull-windows.png). Semua layer diunduh (`Pull complete` / `Download complete`), dengan hasil:
 
 ```
 PS> docker pull forteglissant/voxforte:1.0.0
@@ -199,13 +209,37 @@ Status: Downloaded newer image for forteglissant/voxforte:1.0.0
 
 Diambil dengan Chrome headless dari container hasil pull, di `evidence/screens/`: `chat.png`, `rag.png`, `rag-abstain.png`, `speech.png` (audio diunggah sebagai berkas).
 
-**Uji mikrofon di browser** (dilakukan pemilik proyek): `evidence/bukti uji mikrofon.png`, menampilkan rekaman berjalan, transkrip, dan balasan. Transkripnya memuat salah dengar di awal ("Stand against the waves!").
+**Uji mikrofon di browser** (dilakukan pemilik proyek): [`evidence/screens/uji-mikrofon.png`](evidence/screens/uji-mikrofon.png), menampilkan rekaman berjalan, transkrip, dan balasan. Transkripnya memuat salah dengar di awal ("Stand against the waves!").
 
 Screenshot menampilkan sumber, skor, dan panel Pipeline Details; jawaban abstain tidak membawa sumber.
+
+**Chat**
+
+![Chat](evidence/screens/chat.png)
+
+**RAG dengan hasil antara**
+
+![RAG dengan hasil antara](evidence/screens/rag.png)
+
+**RAG abstain**
+
+![RAG abstain](evidence/screens/rag-abstain.png)
+
+**Speech: transkrip dan balasan**
+
+![Speech: transkrip dan balasan](evidence/screens/speech.png)
+
+**Uji mikrofon di browser**
+
+![Uji mikrofon di browser](evidence/screens/uji-mikrofon.png)
+
+**docker pull di mesin lain**
+
+![docker pull di mesin lain](evidence/screens/docker-pull-windows.png)
 
 ## Bukti yang belum ada
 
 1. Uji instruksi tersisip di dalam PDF (baru diuji lewat pesan pengguna).
 2. Konfirmasi dosen bahwa penggabungan tiga mode diterima.
 
-Folder `evidence/` tidak ikut di repo GitHub, jadi lampirkan berkasnya bila diminta.
+Semua bukti ada di folder [`docs/evidence/`](evidence/). Audio base64 di respons JSON dibuang; balasan suara g18 dan g19 disimpan sebagai [`balasan-g18.wav`](evidence/audio/balasan-g18.wav) dan [`balasan-g19.wav`](evidence/audio/balasan-g19.wav).

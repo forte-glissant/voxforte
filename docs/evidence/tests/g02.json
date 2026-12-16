@@ -1,0 +1,102 @@
+{
+ "id": "g02",
+ "mode": "rag",
+ "http_status": 200,
+ "latency_ms": 2517,
+ "response": {
+  "answer": "There are two ways to restore defaults, depending on what you want to reset:\n\n**Default preset (menu settings)**\n- Once in the \"main menu\", press the RIGHT key and the LEFT key simultaneously. This is a shortcut that resets the default settings (DEFAULT PRESET). [3]\n- It restores default values on all options menu items and their submenus. [3]\n\n**Calibration (all 128 channels)**\n1. Press F. A confirmation message appears on the display: \"Reset calibration to factory default ?\" [1]\n2. Select YES to reset calibration to factory default, or NO to keep the current setting and return to the top menu level. [1]",
+  "abstained": false,
+  "citations": [
+   {
+    "n": 1,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 22,
+    "chunk_id": 1102,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] FACTORY DEFAULT Allows you to restore default values of all channels (128). 1) Press F – a confirmation message appears on the display (Reset calibration…"
+   },
+   {
+    "n": 3,
+    "filename": "f55d228d13c5f8.pdf",
+    "page": 20,
+    "chunk_id": 1070,
+    "snippet": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700] and return to the next higher level. (*) DEFAULT PRESET E D Save To Preset 3 By pressing the RIGHT key and the LEFT key simultaneously once entered in th…"
+   }
+  ],
+  "intermediate": {
+   "chunks": [
+    {
+     "n": 1,
+     "chunk_id": 1102,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 22,
+     "vector_score": 0.7124104328400167,
+     "text_score": 1.600000023841858,
+     "rrf": 0.03278688524590164,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nFACTORY DEFAULT\n                                                                             Allows you to restore default values of all channels (128).\n                                                                             1) Press  F      – a confirmation message appears on the display (Reset\n                                                                                 calibration to factory default ?).\n                                                                             2) Select YES to reset calibration to factory default or NO to keep the\n                                                                                 current setting and return to the top menu level.\nALPHA BEAM 700                                                          22"
+    },
+    {
+     "n": 2,
+     "chunk_id": 1067,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 20,
+     "vector_score": 0.6735824547285576,
+     "text_score": 1.2000000476837158,
+     "rrf": 0.030309988518943745,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nDefault         Reset To        SETTING\n                 Setting\n                            Preset           Dafault        Used to save 3 different settings of the items in the options menu and\n                                            Go Back         relative submenus.\n                                                            1) Press  F      - “Default preset” appears on the display.\n                             User\n                            Preset 1\n                                             Load\n                                            Preset 1\n                                                            2) Use the UP     B      and DOWN    C        keys to select one of the following\n                                                                configurations:"
+    },
+    {
+     "n": 3,
+     "chunk_id": 1070,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 20,
+     "vector_score": 0.6739413543904647,
+     "text_score": 1.2000000476837158,
+     "rrf": 0.029709507042253523,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nand return to the next higher level.\n                                                            (*) DEFAULT PRESET\n                                                                                       E                         D\n                                            Save To\n                                            Preset 3        By pressing the RIGHT             key and the LEFT           key simultaneously\n                                                            once entered in the \"main menu\" it is possible to quickly (short cut)\n                                                            reset the default settings (DEFAULT PRESET).\n                                                            Used for restoring default values on all options menu items and relevant submenus."
+    },
+    {
+     "n": 4,
+     "chunk_id": 1198,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 36,
+     "vector_score": 0.6418405388688732,
+     "text_score": 1.3000000715255737,
+     "rrf": 0.0293236301369863,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nrange and staying 5 seconds in Pan/Tilt reset levels.\n                                                26 – 76      EFFECTS RESET\n                                                             Effects reset is activated passing throug the unused\n                                                             range and staying 5 seconds in Effects reset levels.\n                                                 0 – 25      Unused range\n\n\nThe functions are actived passing through the unused range and staying 5 seconds in\nnecessary level.\n\nALPHA BEAM 700                                                                                                       36"
+    },
+    {
+     "n": 5,
+     "chunk_id": 1027,
+     "filename": "f55d228d13c5f8.pdf",
+     "page": 16,
+     "vector_score": 0.6850977760669967,
+     "text_score": 1.100000023841858,
+     "rrf": 0.029030910609857977,
+     "content": "[Product: ALPHA BEAM 700 | ID: ALPHA-BEAM-700]\nColour\n                     Reset                                                                                        Upload\n                                                                                                                 Firmware\n                                                  Beam\n                   Channel                                                                                         Setup\n                                                                                                                   Model\n                                                   Gobo\n\n\n                                                    All                                                          Calibration\n\n\n\nALPHA BEAM 700                                      16"
+    }
+   ],
+   "timings_ms": {
+    "embed": 216,
+    "retrieval": 45,
+    "llm": 2244,
+    "total": 2506
+   },
+   "model": "claude-sonnet-5-5",
+   "usage": {
+    "cache_creation_input_tokens": 0,
+    "cached_input_tokens": 0,
+    "cost": {
+     "cache_read": 0.0,
+     "cache_write": 0.0,
+     "input": 0.002718,
+     "output": 0.00211,
+     "total": 0.004828
+    },
+    "input_tokens": 1359,
+    "output_tokens": 211,
+    "reasoning_tokens": 0,
+    "total_tokens": 1570
+   }
+  }
+ }
+}
